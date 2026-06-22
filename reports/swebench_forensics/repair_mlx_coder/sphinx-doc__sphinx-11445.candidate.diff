@@ -1,0 +1,25 @@
+diff --git a/sphinx/transforms/__init__.py b/sphinx/transforms/__init__.py
+index f364730..2d70304 100644
+--- a/sphinx/transforms/__init__.py
++++ b/sphinx/transforms/__init__.py
+@@ -132,6 +132,20 @@ class MoveModuleTargets(SphinxTransform):
+                 node.parent.remove(node)
+ 
+ 
++class HandleDomainDirectives(SphinxTransform):
++    """
++    Ensure that domain directives used as the first heading are correctly recognized.
++    """
++    default_priority = 220
++
++    def apply(self, **kwargs: Any) -> None:
++        for node in list(self.document.findall(nodes.section)):
++            if node.children and isinstance(node.children[0], nodes.title):
++                title_node = node.children[0]
++                if title_node.astext().startswith(':'):
++                    # This is a domain directive, ensure it's recognized as a title
++                    node['ids'] = title_node['ids']
++                    title_node['ids'] = []
+ class HandleCodeBlocks(SphinxTransform):
+     """
+     Several code block related transformations.

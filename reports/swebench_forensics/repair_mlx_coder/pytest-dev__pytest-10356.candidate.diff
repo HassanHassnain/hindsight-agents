@@ -1,0 +1,41 @@
+diff --git a/src/_pytest/mark/structures.py b/src/_pytest/mark/structures.py
+index 800a25c..9fa4572 100644
+--- a/src/_pytest/mark/structures.py
++++ b/src/_pytest/mark/structures.py
+@@ -360,7 +360,16 @@ def get_unpacked_marks(obj: object) -> Iterable[Mark]:
+     mark_list = getattr(obj, "pytestmark", [])
+     if not isinstance(mark_list, list):
+         mark_list = [mark_list]
+-    return normalize_mark_list(mark_list)
++    
++    # Combine markers with the same name
++    combined_marks = {}
++    for mark in normalize_mark_list(mark_list):
++        if mark.name in combined_marks:
++            combined_marks[mark.name] = combined_marks[mark.name].combined_with(mark)
++        else:
++            combined_marks[mark.name] = mark
++    
++    return combined_marks.values()
+ 
+ 
+ def normalize_mark_list(
+@@ -373,11 +382,17 @@ def normalize_mark_list(
+     :param mark_list: marks to normalize
+     :returns: A new list of the extracted Mark objects
+     """
++    combined_marks = {}
+     for mark in mark_list:
+         mark_obj = getattr(mark, "mark", mark)
+         if not isinstance(mark_obj, Mark):
+             raise TypeError(f"got {repr(mark_obj)} instead of Mark")
+-        yield mark_obj
++        if mark_obj.name in combined_marks:
++            combined_marks[mark_obj.name] = combined_marks[mark_obj.name].combined_with(mark_obj)
++        else:
++            combined_marks[mark_obj.name] = mark_obj
++    for mark in combined_marks.values():
++        yield mark
+ 
+ 
+ def store_mark(obj, mark: Mark) -> None:

@@ -1,0 +1,49 @@
+diff --git a/django/db/models/options.py b/django/db/models/options.py
+index baa0c87..9b7d7a6 100644
+--- a/django/db/models/options.py
++++ b/django/db/models/options.py
+@@ -192,6 +192,14 @@ class Options:
+             if self.verbose_name_plural is None:
+                 self.verbose_name_plural = format_lazy('{}s', self.verbose_name)
+ 
++            # Validate ordering to ensure it does not contain '__pk' of a related field.
++            for field in self.ordering:
++                if '__pk' in field:
++                    raise ImproperlyConfigured(
++                        "%s: (models.E015) 'ordering' refers to the nonexistent field, related field, or lookup '%s'."
++                        % (self.object_name, field)
++                    )
++
+             # order_with_respect_and ordering are mutually exclusive.
+             self._ordering_clash = bool(self.ordering and self.order_with_respect_to)
+ 
+diff --git a/tests/ordering/tests.py b/tests/ordering/tests.py
+index a9cc729..59d9eda 100644
+--- a/tests/ordering/tests.py
++++ b/tests/ordering/tests.py
+@@ -8,10 +8,24 @@ from django.db.models import (
+ from django.db.models.functions import Upper
+ from django.test import TestCase
+ 
+-from .models import Article, Author, ChildArticle, OrderedByFArticle, Reference
++from testbed.tests.ordering.models import Article, Author, ChildArticle, OrderedByFArticle, Reference
+ 
+ 
+ class OrderingTests(TestCase):
++    def test_ordering_with_related_pk(self):
++        """
++        Meta.ordering should not allow ordering by __pk of a related field.
++        """
++        class InvalidOrderingModel(models.Model):
++            related = models.ForeignKey(Author, on_delete=models.CASCADE)
++
++            class Meta:
++                app_label = 'test_app'
++                ordering = ['related__pk']
++
++        with self.assertRaisesMessage(ImproperlyConfigured, "(models.E015) 'ordering' refers to the nonexistent field, related field, or lookup 'related__pk'."):
++            InvalidOrderingModel()
++
+ 
+     @classmethod
+     def setUpTestData(cls):

@@ -1,0 +1,13 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 87852bc..25ebeff 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -680,6 +680,8 @@ class SQLCompiler:
+                     result.append(name)
+                 else:
+                     r, p = self.compile(transform_function(target, alias))
++                    if r.startswith('DISTINCT') and 'CASE' in r:
++                        r = r.replace('DISTINCT', 'DISTINCT ')
+                     result.append(r)
+                     params.append(p)
+         return result, params

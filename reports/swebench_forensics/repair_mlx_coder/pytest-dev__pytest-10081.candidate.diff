@@ -1,0 +1,13 @@
+diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py
+index 851e494..a6f7a11 100644
+--- a/src/_pytest/unittest.py
++++ b/src/_pytest/unittest.py
+@@ -165,6 +165,8 @@ def _make_xunit_fixture(
+ 
+                 raise
+         yield
++        if _is_skipped(self):
++            return
+         try:
+             if teardown is not None:
+                 if pass_self:

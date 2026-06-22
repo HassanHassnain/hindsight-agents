@@ -1,0 +1,27 @@
+diff --git a/sympy/sets/sets.py b/sympy/sets/sets.py
+index 917717bb7..eba2d1669 100644
+--- a/sympy/sets/sets.py
++++ b/sympy/sets/sets.py
+@@ -1725,11 +1725,19 @@ def reduce(A, B):
+         if isinstance(B, Union):
+             return Intersection(s.complement(A) for s in B.args)
+ 
++        if isinstance(A, FiniteSet) and isinstance(B, Interval):
++            # Separate symbols and numbers in the FiniteSet
++            symbols = [elem for elem in A if elem.is_Symbol]
++            numbers = [elem for elem in A if elem.is_number]
++            # Calculate the complement for numbers
++            number_complement = FiniteSet(*[n for n in numbers if n not in B])
++            # Return the combined result
++            return Complement(FiniteSet(*symbols) + number_complement, B, evaluate=False)
++
+         result = B._complement(A)
+-        if result != None:
++        if result is not None:
+             return result
+-        else:
+-            return Complement(A, B, evaluate=False)
++        return Complement(A, B, evaluate=False)
+ 
+     def _contains(self, other):
+         A = self.args[0]

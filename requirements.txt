@@ -1,0 +1,11 @@
+# Core (CPU-only, zero API cost). Install with: pip install -e .
+numpy>=1.21
+networkx>=2.6
+scikit-learn>=1.0
+
+# Optional extras are declared in pyproject.toml. Install on demand, e.g.:
+#   pip install -e ".[local]"     # local open-weights LLM on your GPUs
+#   pip install -e ".[gnn]"       # graph-neural-network attributor
+#   pip install -e ".[train]"     # QLoRA fine-tuning of an LM tracer
+#   pip install -e ".[langgraph]" # LangGraph adapter
+#   pip install -e ".[dev]"       # tests + linting

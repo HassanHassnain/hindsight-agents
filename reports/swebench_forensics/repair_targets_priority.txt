@@ -1,0 +1,31 @@
+# Right-file-wrong-fix subset (touched_correct_file=yes; category in insufficient_or_wrong_fix/wrong_or_overbroad_fix/regression).
+# Best repair bets. Replace with gold_ceiling resolvable_ids.txt after the ceiling sweep.
+astropy__astropy-12907
+astropy__astropy-13236
+astropy__astropy-13398
+django__django-10999
+django__django-11206
+django__django-11239
+django__django-11265
+django__django-11292
+django__django-11333
+django__django-11433
+django__django-11451
+django__django-11490
+django__django-11848
+matplotlib__matplotlib-14623
+matplotlib__matplotlib-20676
+psf__requests-1724
+pydata__xarray-2905
+pytest-dev__pytest-10081
+pytest-dev__pytest-10356
+scikit-learn__scikit-learn-10908
+scikit-learn__scikit-learn-12682
+sphinx-doc__sphinx-10323
+sphinx-doc__sphinx-10435
+sphinx-doc__sphinx-10466
+sympy__sympy-12489
+sympy__sympy-13091
+sympy__sympy-13551
+sympy__sympy-13615
+sympy__sympy-13757

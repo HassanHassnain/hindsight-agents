@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+
+# Hindsight artifacts (generated; reproducible via `make`)
+data/corpus/
+data/runs/
+data/results/
+data/results_5k/
+*.jsonl
+!examples/**/*.jsonl
+dashboard_out/
+*.ckpt
+*.pt
+*.safetensors
+wandb/
+
+# Additional local virtualenvs (e.g. cross-arch build envs)
+.venv*/
+
+# Generated evaluation logs
+/logs/
+*.log
+
+# SWE-bench run artifacts: keep curated summaries (*.json, *.md, resolvable_ids.txt,
+# *.candidate.diff) but exclude bulky model I/O and per-instance Docker logs.
+reports/**/logs/
+reports/**/*.raw.txt
+reports/**/*.prompt.txt
+reports/swebench_forensics/gold_ceiling_test/
+reports/swebench_forensics/repair_smoke/
+
+# Stray top-level eval summaries (curated copies live under reports/)
+/*.swebench_*.json
+/hindsight-repair-agent.*.json
+
+# OS
+.DS_Store
+.AppleDouble
+Thumbs.db

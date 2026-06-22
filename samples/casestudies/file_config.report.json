@@ -1,0 +1,64 @@
+{
+  "run_id": "run_29a1416c8f",
+  "task": "Write the config to match the requested spec.",
+  "outcome": "failure",
+  "final_output": {
+    "config": {
+      "timeout": 30,
+      "retries": 5,
+      "region": "us-east"
+    }
+  },
+  "expected_output": {
+    "config": {
+      "timeout": 30,
+      "retries": 3,
+      "region": "us-east"
+    }
+  },
+  "replay": {
+    "determinism": 1.0,
+    "outcome_reproduced": true,
+    "model_calls": 4,
+    "cache_hits": 4
+  },
+  "root_cause": {
+    "method": "non-oracle consistency + counterfactual verification",
+    "culprit_agent": "filer",
+    "decisive_step_index": null,
+    "reason": "wrote retries=5 but the spec requires retries=3",
+    "observed_output": null,
+    "suggested_fix": 3,
+    "fix_flips_outcome": true
+  },
+  "trace": [
+    {
+      "step": 0,
+      "agent": "planner",
+      "role": "plan",
+      "type": "llm_call",
+      "output": "{\"spec\": {\"timeout\": 30, \"retries\": 3, \"region\": \"us-east\"}}"
+    },
+    {
+      "step": 1,
+      "agent": "filer",
+      "role": "write_config",
+      "type": "tool_call",
+      "output": 30
+    },
+    {
+      "step": 2,
+      "agent": "filer",
+      "role": "write_config",
+      "type": "tool_call",
+      "output": 5
+    },
+    {
+      "step": 3,
+      "agent": "filer",
+      "role": "write_config",
+      "type": "tool_call",
+      "output": "us-east"
+    }
+  ]
+}

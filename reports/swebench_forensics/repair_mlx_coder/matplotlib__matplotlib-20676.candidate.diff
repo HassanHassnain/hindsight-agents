@@ -1,0 +1,21 @@
+diff --git a/lib/matplotlib/widgets.py b/lib/matplotlib/widgets.py
+index a199e45..bda7267 100644
+--- a/lib/matplotlib/widgets.py
++++ b/lib/matplotlib/widgets.py
+@@ -2330,8 +2330,15 @@ class SpanSelector(_SelectorWidget):
+ 
+     @extents.setter
+     def extents(self, extents):
++        # Clip extents to the current axes limits
++        if self.direction == 'horizontal':
++            ax_min, ax_max = self.ax.get_xlim()
++        else:
++            ax_min, ax_max = self.ax.get_ylim()
++        vmin, vmax = max(extents[0], ax_min), min(extents[1], ax_max)
++
+         # Update displayed shape
+-        self._draw_shape(*extents)
++        self._draw_shape(vmin, vmax)
+         if self._interactive:
+             # Update displayed handles
+             self._edge_handles.set_data(self.extents)

@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Hindsight src_0</title><style>
+*{box-sizing:border-box} body{margin:0}
+.tr{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:#0f172a;background:#f1f5f9;padding:24px;line-height:1.45}
+.tr h1{font-size:20px;margin:0 0 2px} .tr .sub{color:#64748b;font-size:13px;margin-bottom:16px}
+.tr .grid{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.tr .col{flex:1 1 380px;min-width:320px}
+.tr .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;
+  margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tr .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#475569;margin:0 0 10px}
+.tr .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.tr .ok{background:#dcfce7;color:#166534} .tr .bad{background:#fee2e2;color:#991b1b}
+.tr .info{background:#e0f2fe;color:#075985}
+.tr .step{display:flex;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid #eef2f7;margin-bottom:6px;
+  background:#fff;font-size:13px}
+.tr .step.culprit{border-color:#ef4444;background:#fef2f2;box-shadow:0 0 0 1px #fecaca inset}
+.tr .step .n{color:#94a3b8;font-variant-numeric:tabular-nums;min-width:22px}
+.tr .step .ag{font-weight:600;min-width:88px} .tr .step .role{color:#64748b;min-width:72px}
+.tr .step .out{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#0f172a;
+  white-space:pre-wrap;word-break:break-word}
+.tr code,.tr .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tr .diff{display:flex;gap:10px}.tr .diff>div{flex:1;padding:10px;border-radius:9px;font-size:13px}
+.tr .before{background:#fef2f2;border:1px solid #fecaca}.tr .after{background:#ecfdf5;border:1px solid #a7f3d0}
+.tr .kv{font-size:13px;margin:4px 0}.tr .kv b{color:#475569}
+.tr .why{background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:10px;font-size:13px}
+.tr .foot{color:#94a3b8;font-size:12px;margin-top:8px}
+</style></head><body><div class="tr">
+  <h1>Hindsight — failure debugger</h1>
+  <div class="sub">run <code>src_0</code> · <span class="badge bad">failure</span>
+    · <span class="badge info">replay determinism 1.000</span></div>
+  <div class="card"><div class="kv"><b>Task:</b> Compute the sum of the metric across E39, E33, E29, E34, E07.</div>
+    <div class="kv"><b>Final:</b> <span class="mono">{&quot;number&quot;: 412.0, &quot;answer&quot;: &quot;The result is 412.0.&quot;}</span>
+    &nbsp; <b>Expected:</b> <span class="mono">{&quot;number&quot;: 389.0}</span></div></div>
+  <div class="grid">
+    <div class="col"><div class="card"><h2>Execution timeline</h2><div class="step"><span class="n">0</span><span class="ag">planner</span><span class="role">plan</span><span class="out">{&quot;entities&quot;: [&quot;E39&quot;, &quot;E33&quot;, &quot;E29&quot;, &quot;E34&quot;, &quot;E07&quot;], &quot;op&quot;: &quot;sum&quot;, &quot;lookup&quot;: &quot;retrieve&quot;, &quot;compute&quot;: &quot;code&quot;}</span></div><div class="step"><span class="n">1</span><span class="ag">retriever</span><span class="role">retrieve</span><span class="out">72.0</span></div><div class="step"><span class="n">2</span><span class="ag">retriever</span><span class="role">retrieve</span><span class="out">73.0</span></div><div class="step"><span class="n">3</span><span class="ag">retriever</span><span class="role">retrieve</span><span class="out">98.0</span></div><div class="step"><span class="n">4</span><span class="ag">retriever</span><span class="role">retrieve</span><span class="out">87.0</span></div><div class="step"><span class="n">5</span><span class="ag">retriever</span><span class="role">retrieve</span><span class="out">82.0</span></div><div class="step"><span class="n">6</span><span class="ag">memory</span><span class="role">memory</span><span class="out">ok</span></div><div class="step"><span class="n">7</span><span class="ag">memory</span><span class="role">memory</span><span class="out">[72.0, 73.0, 98.0, 87.0, 82.0]</span></div><div class="step"><span class="n">8</span><span class="ag">coder</span><span class="role">code</span><span class="out">412.0</span></div><div class="step"><span class="n">9</span><span class="ag">filer</span><span class="role">file</span><span class="out">ok</span></div><div class="step"><span class="n">10</span><span class="ag">filer</span><span class="role">file</span><span class="out">412.0</span></div><div class="step"><span class="n">11</span><span class="ag">writer</span><span class="role">synth</span><span class="out">{&quot;number&quot;: 412.0, &quot;answer&quot;: &quot;The result is 412.0.&quot;}</span></div></div></div>
+    <div class="col">
+      <div class="card"><h2>Root cause (non-oracle)</h2>
+        <div class="kv"><b>Culprit:</b> <code>None</code>
+          @ step None</div>
+        <div class="why">no inconsistency / tool mismatch found</div></div>
+      <div class="card"><h2>Proposed patch & verification</h2>
+        <div style="margin-top:10px"><span class="badge bad">no fix (source-level fault — needs oracle)</span></div></div>
+    </div>
+  </div>
+  <div class="foot">Exported alongside <code>src_0.report.json</code> /
+    <code>.report.md</code> · generated by hindsight.viewer</div>
+</div></body></html>

@@ -1,0 +1,7 @@
+# GNN attributor hyperparameters (see hindsight/training/train_gnn.py).
+hidden: 96
+layers: 2
+epochs: 60
+lr: 0.01
+train_frac: 0.6
+seed: 0

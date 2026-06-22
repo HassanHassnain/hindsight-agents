@@ -1,0 +1,56 @@
+{
+  "run_id": "run_9f0828f4f7",
+  "task": "Compute, review and finalize the metric.",
+  "outcome": "failure",
+  "final_output": {
+    "number": 108.0
+  },
+  "expected_output": {
+    "number": 100.0
+  },
+  "replay": {
+    "determinism": 1.0,
+    "outcome_reproduced": true,
+    "model_calls": 4,
+    "cache_hits": 4
+  },
+  "root_cause": {
+    "method": "non-oracle consistency + counterfactual verification",
+    "culprit_agent": "reviser",
+    "decisive_step_index": null,
+    "reason": "reviser changed the approved value 100.0 to 108.0",
+    "observed_output": null,
+    "suggested_fix": 100.0,
+    "fix_flips_outcome": true
+  },
+  "trace": [
+    {
+      "step": 0,
+      "agent": "calculator",
+      "role": "compute",
+      "type": "tool_call",
+      "output": 100.0
+    },
+    {
+      "step": 1,
+      "agent": "writer",
+      "role": "draft",
+      "type": "llm_call",
+      "output": "{\"number\": 100.0}"
+    },
+    {
+      "step": 2,
+      "agent": "critic",
+      "role": "review",
+      "type": "llm_call",
+      "output": "{\"verdict\": \"approve\", \"checked\": 100.0}"
+    },
+    {
+      "step": 3,
+      "agent": "reviser",
+      "role": "revise",
+      "type": "llm_call",
+      "output": "{\"number\": 108.0}"
+    }
+  ]
+}

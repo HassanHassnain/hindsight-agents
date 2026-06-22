@@ -1,0 +1,140 @@
+{
+  "prediction_path": "reports/swebench_forensics/synthesized_repair_loop/predictions.jsonl",
+  "model_name_or_path": "hindsight-synthesized-repair-v1",
+  "summary": {
+    "cases": 7,
+    "valid_unified_diff": 7,
+    "relative_paths": 7,
+    "apply_check": 7,
+    "apply_checked": 7,
+    "apply_rate": 1.0,
+    "official_completed": 5,
+    "official_resolved": 5,
+    "official_unresolved": 0,
+    "official_resolution_rate_completed": 1.0,
+    "note": "These are synthesized repairs from repo context and failing tests. Official resolved counts are populated from completed SWE-bench report.json files."
+  },
+  "results": [
+    {
+      "instance_id": "django__django-10880",
+      "category": "repair_wrong_file",
+      "rationale": "The failed Hindsight patch edited SQL compilation elsewhere, but the missing space is created by Aggregate.as_sql() when it interpolates DISTINCT.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "django/db/models/aggregates.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": "",
+      "official_report_path": "reports/swebench_forensics/synthesized_repair_loop/official_eval/logs/run_evaluation/synthesized_repair_v1_7/hindsight-synthesized-repair-v1/django__django-10880/report.json",
+      "official_patch_applied": true,
+      "official_resolved": true,
+      "official_fail_to_pass_success": 1,
+      "official_fail_to_pass_failure": 0,
+      "official_pass_to_fail_failure": 0
+    },
+    {
+      "instance_id": "django__django-11848",
+      "category": "repair_wrong_logic",
+      "rationale": "RFC850 two-digit years must be interpreted relative to the current year, not using Django's fixed 1970/2000 split.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "django/utils/http.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": "",
+      "official_report_path": "reports/swebench_forensics/synthesized_repair_loop/official_eval/logs/run_evaluation/synthesized_repair_v1_7/hindsight-synthesized-repair-v1/django__django-11848/report.json",
+      "official_patch_applied": true,
+      "official_resolved": true,
+      "official_fail_to_pass_success": 2,
+      "official_fail_to_pass_failure": 0,
+      "official_pass_to_fail_failure": 0
+    },
+    {
+      "instance_id": "django__django-11206",
+      "category": "repair_edge_case",
+      "rationale": "The cutoff avoids huge fixed-point strings, but values that would be truncated to all zero decimal places can be handled without materializing the full string.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "django/utils/numberformat.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": "",
+      "official_report_path": "reports/swebench_forensics/synthesized_repair_loop/official_eval/logs/run_evaluation/synthesized_repair_v1_7/hindsight-synthesized-repair-v1/django__django-11206/report.json",
+      "official_patch_applied": true,
+      "official_resolved": true,
+      "official_fail_to_pass_success": 2,
+      "official_fail_to_pass_failure": 0,
+      "official_pass_to_fail_failure": 0
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10323",
+      "category": "repair_filter_order",
+      "rationale": "literalinclude should dedent included source lines before adding prepend/append sentinel lines; otherwise dedent strips intentional whitespace from those options.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "sphinx/directives/code.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": ""
+    },
+    {
+      "instance_id": "astropy__astropy-12907",
+      "category": "repair_nested_matrix",
+      "rationale": "Nested right-hand compound models already provide a separability matrix; _cstack() must place that matrix, not replace it with ones.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "astropy/modeling/separable.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": "",
+      "official_report_path": "reports/swebench_forensics/synthesized_repair_loop/official_eval/logs/run_evaluation/synthesized_repair_v1_7/hindsight-synthesized-repair-v1/astropy__astropy-12907/report.json",
+      "official_patch_applied": true,
+      "official_resolved": true,
+      "official_fail_to_pass_success": 2,
+      "official_fail_to_pass_failure": 0,
+      "official_pass_to_fail_failure": 0
+    },
+    {
+      "instance_id": "pytest-dev__pytest-10081",
+      "category": "repair_skip_detection",
+      "rationale": "The --pdb teardown deferral checked only the method skip marker. Class-level unittest.skip markers are visible on the TestCase instance.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "src/_pytest/unittest.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": ""
+    },
+    {
+      "instance_id": "pydata__xarray-2905",
+      "category": "repair_coercion_contract",
+      "rationale": "xarray should unwrap known pandas/xarray containers, but not arbitrary scalar objects merely because they expose a values attribute.",
+      "valid_unified_diff": true,
+      "relative_paths": true,
+      "files": [
+        "xarray/core/variable.py"
+      ],
+      "error": null,
+      "apply_check": true,
+      "apply_stderr": "",
+      "official_report_path": "reports/swebench_forensics/synthesized_repair_loop/official_eval/logs/run_evaluation/synthesized_repair_v1_7/hindsight-synthesized-repair-v1/pydata__xarray-2905/report.json",
+      "official_patch_applied": true,
+      "official_resolved": true,
+      "official_fail_to_pass_success": 1,
+      "official_fail_to_pass_failure": 0,
+      "official_pass_to_fail_failure": 0
+    }
+  ]
+}

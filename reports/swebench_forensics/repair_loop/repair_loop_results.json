@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "cases": 8,
+    "model_available": false,
+    "apply_rate": 0.0,
+    "syntax_or_diff_valid_rate": 0.0,
+    "test_execution_rate": 0.0,
+    "resolved_count": 0,
+    "note": "No local model command provided; prompts were generated only."
+  },
+  "results": [
+    {
+      "instance_id": "astropy__astropy-12907",
+      "category": "wrong_or_overbroad_fix",
+      "prompt_path": "reports/swebench_forensics/repair_loop/astropy__astropy-12907.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "astropy__astropy-13236",
+      "category": "insufficient_or_wrong_fix",
+      "prompt_path": "reports/swebench_forensics/repair_loop/astropy__astropy-13236.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "django__django-10880",
+      "category": "wrong_file_or_localization",
+      "prompt_path": "reports/swebench_forensics/repair_loop/django__django-10880.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "django__django-11141",
+      "category": "no_op_or_comment_only",
+      "prompt_path": "reports/swebench_forensics/repair_loop/django__django-11141.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "django__django-11451",
+      "category": "regression",
+      "prompt_path": "reports/swebench_forensics/repair_loop/django__django-11451.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "django__django-11532",
+      "category": "syntax_error",
+      "prompt_path": "reports/swebench_forensics/repair_loop/django__django-11532.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "astropy__astropy-13398",
+      "category": "wrong_or_overbroad_fix",
+      "prompt_path": "reports/swebench_forensics/repair_loop/astropy__astropy-13398.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    },
+    {
+      "instance_id": "django__django-10999",
+      "category": "wrong_or_overbroad_fix",
+      "prompt_path": "reports/swebench_forensics/repair_loop/django__django-10999.prompt.txt",
+      "iterations": 0,
+      "model_command": null,
+      "status": "not_run_no_local_model",
+      "patch_valid": null,
+      "apply_check": null,
+      "resolved": null
+    }
+  ]
+}

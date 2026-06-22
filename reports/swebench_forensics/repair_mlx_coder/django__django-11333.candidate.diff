@@ -1,0 +1,19 @@
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 247e368..68ed4b5 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -67,6 +67,8 @@ class ResolverMatch:
+ def get_resolver(urlconf=None):
+     if urlconf is None:
+         urlconf = settings.ROOT_URLCONF
++    if urlconf is None:
++        raise ImproperlyConfigured("ROOT_URLCONF is not set")
+     return URLResolver(RegexPattern(r'^/'), urlconf)
+ 
+ 
+
+```
+==========
+Prompt: 15018 tokens, 190.854 tokens-per-sec
+Generation: 149 tokens, 7.019 tokens-per-sec
+Peak memory: 11.670 GB

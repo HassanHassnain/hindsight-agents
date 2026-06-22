@@ -1,0 +1,15 @@
+astropy__astropy-12907
+astropy__astropy-13236
+astropy__astropy-13398
+matplotlib__matplotlib-20826
+mwaskom__seaborn-3069
+pydata__xarray-2905
+pytest-dev__pytest-10081
+pytest-dev__pytest-10356
+scikit-learn__scikit-learn-10908
+scikit-learn__scikit-learn-12682
+sympy__sympy-12489
+sympy__sympy-13091
+sympy__sympy-13551
+sympy__sympy-13615
+sympy__sympy-13757

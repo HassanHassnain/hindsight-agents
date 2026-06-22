@@ -1,0 +1,51 @@
+{
+  "run_id": "run_a45f160667",
+  "task": "Write add_one(x) so the unit tests pass.",
+  "outcome": "failure",
+  "final_output": {
+    "passed": false,
+    "outputs": [
+      4.0,
+      -1.0,
+      9.0
+    ]
+  },
+  "expected_output": {
+    "passed": true
+  },
+  "replay": {
+    "determinism": 1.0,
+    "outcome_reproduced": true,
+    "model_calls": 2,
+    "cache_hits": 2
+  },
+  "root_cause": {
+    "method": "non-oracle consistency + counterfactual verification",
+    "culprit_agent": "coder",
+    "decisive_step_index": null,
+    "reason": "code `x - 1` fails the provided unit tests [(5, 6.0), (0, 1.0), (10, 11.0)]",
+    "observed_output": null,
+    "suggested_fix": "x + 1",
+    "fix_flips_outcome": true
+  },
+  "trace": [
+    {
+      "step": 0,
+      "agent": "coder",
+      "role": "write",
+      "type": "llm_call",
+      "output": "{\"code\": \"x - 1\"}"
+    },
+    {
+      "step": 1,
+      "agent": "runner",
+      "role": "run_tests",
+      "type": "tool_call",
+      "output": [
+        4.0,
+        -1.0,
+        9.0
+      ]
+    }
+  ]
+}

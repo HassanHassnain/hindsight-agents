@@ -1,0 +1,11 @@
+# QLoRA LM-tracer config (see hindsight/training/train_tracer.py).
+base_model: Qwen/Qwen2.5-7B-Instruct   # fits comfortably in 4-bit on one 3090
+epochs: 3
+lr: 0.0002
+batch_per_device: 4
+grad_accum: 4
+max_len: 4096
+lora_r: 16
+lora_alpha: 32
+# Serve the trained adapter with vLLM (tensor-parallel across the 3 GPUs) and
+# point hindsight's LLM-judge at http://localhost:8000/v1 for zero-cost inference.

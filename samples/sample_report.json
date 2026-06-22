@@ -1,0 +1,118 @@
+{
+  "run_id": "tb_3",
+  "task": "Compute the min of the metric across E11, E21, E20, E32.",
+  "outcome": "failure",
+  "final_output": {
+    "number": 8.0,
+    "answer": "The result is 8.0."
+  },
+  "expected_output": {
+    "number": 1.0
+  },
+  "replay": {
+    "determinism": 1.0,
+    "outcome_reproduced": true,
+    "model_calls": 2,
+    "cache_hits": 2
+  },
+  "root_cause": {
+    "method": "non-oracle consistency + counterfactual verification",
+    "culprit_agent": null,
+    "decisive_step_index": null,
+    "reason": "no in-trace inconsistency found (may be a source-value fault; needs the oracle)",
+    "observed_output": null,
+    "suggested_fix": null,
+    "fix_flips_outcome": null
+  },
+  "trace": [
+    {
+      "step": 0,
+      "agent": "planner",
+      "role": "plan",
+      "type": "llm_call",
+      "output": "{\"entities\": [\"E11\", \"E21\", \"E20\", \"E32\"], \"op\": \"min\", \"lookup\": \"retrieve\", \"compute\": \"calc\"}"
+    },
+    {
+      "step": 1,
+      "agent": "retriever",
+      "role": "retrieve",
+      "type": "tool_call",
+      "output": 61.0
+    },
+    {
+      "step": 2,
+      "agent": "retriever",
+      "role": "retrieve",
+      "type": "tool_call",
+      "output": 87.0
+    },
+    {
+      "step": 3,
+      "agent": "retriever",
+      "role": "retrieve",
+      "type": "tool_call",
+      "output": 1.0
+    },
+    {
+      "step": 4,
+      "agent": "retriever",
+      "role": "retrieve",
+      "type": "tool_call",
+      "output": 33.0
+    },
+    {
+      "step": 5,
+      "agent": "memory",
+      "role": "memory",
+      "type": "tool_call",
+      "output": "ok"
+    },
+    {
+      "step": 6,
+      "agent": "memory",
+      "role": "memory",
+      "type": "tool_call",
+      "output": [
+        61.0,
+        87.0,
+        1.0,
+        33.0
+      ]
+    },
+    {
+      "step": 7,
+      "agent": "calculator",
+      "role": "calc",
+      "type": "tool_call",
+      "output": 8.0
+    },
+    {
+      "step": 8,
+      "agent": "filer",
+      "role": "file",
+      "type": "tool_call",
+      "output": "ok"
+    },
+    {
+      "step": 9,
+      "agent": "filer",
+      "role": "file",
+      "type": "tool_call",
+      "output": 8.0
+    },
+    {
+      "step": 10,
+      "agent": "writer",
+      "role": "synth",
+      "type": "llm_call",
+      "output": "{\"number\": 8.0, \"answer\": \"The result is 8.0.\"}"
+    }
+  ],
+  "ground_truth": {
+    "culprit_agent": "calculator",
+    "decisive_step_index": 7,
+    "fault_type": "calc_error",
+    "agent_correct": false,
+    "step_correct": false
+  }
+}

@@ -1,0 +1,13 @@
+diff --git a/sphinx/directives/other.py b/sphinx/directives/other.py
+index 9e4c3e8..b1c4b2a 100644
+--- a/sphinx/directives/other.py
++++ b/sphinx/directives/other.py
+@@ -250,7 +250,7 @@ class TocTree(SphinxDirective):
+             else:
+                 if explicit:
+                     ref = explicit.group(2)
+-                    title = explicit.group(1)
++                    title = explicit.group(1) if explicit.group(1) else None
+                 else:
+                     ref = docname = entry
+                     title = None

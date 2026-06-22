@@ -1,0 +1,23 @@
+diff --git a/lib/matplotlib/axes/_base.py b/lib/matplotlib/axes/_base.py
+index 802fd3c..caace9a 100644
+--- a/lib/matplotlib/axes/_base.py
++++ b/lib/matplotlib/axes/_base.py
+@@ -1211,6 +1211,7 @@ class _AxesBase(martist.Artist):
+                 pass
+         if self._sharey is not None:
+             self.sharey(self._sharey)
++            self.yaxis.set_tick_params(labelleft=False)
+         else:
+             self.yaxis._set_scale('linear')
+             try:
+@@ -1218,6 +1219,10 @@ class _AxesBase(martist.Artist):
+             except TypeError:
+                 pass
+ 
++        # Hide tick labels for shared x-axis
++        if self._sharex is not None:
++            self.xaxis.set_tick_params(labelbottom=False)
++
+         # update the minor locator for x and y axis based on rcParams
+         if mpl.rcParams['xtick.minor.visible']:
+             self.xaxis.set_minor_locator(mticker.AutoMinorLocator())

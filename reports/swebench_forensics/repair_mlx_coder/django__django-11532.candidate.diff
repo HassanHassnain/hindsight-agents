@@ -1,0 +1,30 @@
+diff --git a/django/core/mail/message.py b/django/core/mail/message.py
+index e393b4c..3ad61a8 100644
+--- a/django/core/mail/message.py
++++ b/django/core/mail/message.py
+@@ -17,7 +17,7 @@ from pathlib import Path
+ from django.conf import settings
+ from django.core.mail.utils import DNS_NAME
+ from django.utils.encoding import force_str
+-
++import idna
+ # Don't BASE64-encode UTF-8 messages so that we avoid unwanted attention from
+ # some spam filters.
+ utf8_charset = Charset.Charset('utf-8')
+@@ -257,8 +257,14 @@ class EmailMessage:
+             msg['Date'] = formatdate(localtime=settings.EMAIL_USE_LOCALTIME)
+         if 'message-id' not in header_names:
+             # Use cached DNS_NAME for performance
+-            msg['Message-ID'] = make_msgid(domain=DNS_NAME)
+-        for name, value in self.extra_headers.items():
++            # Convert DNS_NAME to Punycode
++            punycode_domain = idna.encode(str(DNS_NAME)).decode('ascii') if not all(ord(c) < 128 for c in str(DNS_NAME)) else str(DNS_NAME)
++            msg['Message-ID'] = make_msgid(domain=punycode_domain)
++            print('Punycode Domain:', punycode_domain)
++            print('DNS_NAME (str):', str(DNS_NAME))
++            print('Is ASCII:', all(ord(c) < 128 for c in str(DNS_NAME)))
++            print('Original DNS_NAME:', DNS_NAME)
++            print('DNS_NAME type:', type(DNS_NAME))        for name, value in self.extra_headers.items():
+             if name.lower() != 'from':  # From is already handled
+                 msg[name] = value
+         return msg

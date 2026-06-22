@@ -1,0 +1,710 @@
+{
+  "prediction_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/predictions.jsonl",
+  "summary": {
+    "cases": 40,
+    "backend": "none",
+    "backend_available": false,
+    "accelerator": "none",
+    "backend_reason": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed.",
+    "patches_generated": 0,
+    "valid_patches": 0,
+    "relative_path_patches": 0,
+    "apply_checked": 0,
+    "apply_clean": 0,
+    "note": "Official resolved counts require running the generated predictions through the SWE-bench Docker evaluator separately."
+  },
+  "results": [
+    {
+      "instance_id": "astropy__astropy-12907",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/astropy__astropy-12907.prompt.txt",
+      "candidate_files": [
+        "astropy/modeling/separable.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "astropy__astropy-13236",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/astropy__astropy-13236.prompt.txt",
+      "candidate_files": [
+        "astropy/table/table.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "astropy__astropy-13398",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/astropy__astropy-13398.prompt.txt",
+      "candidate_files": [
+        "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-10880",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-10880.prompt.txt",
+      "candidate_files": [
+        "django/db/models/sql/compiler.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-10999",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-10999.prompt.txt",
+      "candidate_files": [
+        "django/utils/dateparse.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11141",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11141.prompt.txt",
+      "candidate_files": [
+        "django/db/migrations/loader.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11206",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11206.prompt.txt",
+      "candidate_files": [
+        "django/utils/numberformat.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11239",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11239.prompt.txt",
+      "candidate_files": [
+        "django/db/backends/postgresql/client.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11265",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11265.prompt.txt",
+      "candidate_files": [
+        "django/db/models/sql/query.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11292",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11292.prompt.txt",
+      "candidate_files": [
+        "django/core/management/base.py",
+        "django/core/management/commands/runserver.py",
+        "tests/i18n/sampleproject/sampleproject/settings.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11333",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11333.prompt.txt",
+      "candidate_files": [
+        "django/urls/resolvers.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11433",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11433.prompt.txt",
+      "candidate_files": [
+        "django/forms/models.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11451",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11451.prompt.txt",
+      "candidate_files": [
+        "reproduce_error.py",
+        "django/contrib/auth/backends.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11490",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11490.prompt.txt",
+      "candidate_files": [
+        "django/db/models/sql/compiler.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11532",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11532.prompt.txt",
+      "candidate_files": [
+        "django/core/mail/message.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11555",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11555.prompt.txt",
+      "candidate_files": [
+        "django/db/models/sql/query.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11734",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11734.prompt.txt",
+      "candidate_files": [
+        "django/db/models/expressions.py",
+        "django/db/models/sql/query.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11820",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11820.prompt.txt",
+      "candidate_files": [
+        "tests/ordering/tests.py",
+        "django/db/models/options.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "django__django-11848",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/django__django-11848.prompt.txt",
+      "candidate_files": [
+        "django/utils/http.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-14623",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/matplotlib__matplotlib-14623.prompt.txt",
+      "candidate_files": [
+        "lib/matplotlib/axes/_base.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-20488",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/matplotlib__matplotlib-20488.prompt.txt",
+      "candidate_files": [
+        "lib/matplotlib/colors.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-20676",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/matplotlib__matplotlib-20676.prompt.txt",
+      "candidate_files": [
+        "lib/matplotlib/widgets.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-20826",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/matplotlib__matplotlib-20826.prompt.txt",
+      "candidate_files": [
+        "lib/matplotlib/axes/_base.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "mwaskom__seaborn-3069",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/mwaskom__seaborn-3069.prompt.txt",
+      "candidate_files": [
+        "seaborn/_core/scales.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "psf__requests-1724",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/psf__requests-1724.prompt.txt",
+      "candidate_files": [
+        "requests/models.py",
+        "requests/sessions.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "pydata__xarray-2905",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/pydata__xarray-2905.prompt.txt",
+      "candidate_files": [
+        "xarray/core/variable.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "pytest-dev__pytest-10081",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/pytest-dev__pytest-10081.prompt.txt",
+      "candidate_files": [
+        "src/_pytest/unittest.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "pytest-dev__pytest-10356",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/pytest-dev__pytest-10356.prompt.txt",
+      "candidate_files": [
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/nodes.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-10908",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/scikit-learn__scikit-learn-10908.prompt.txt",
+      "candidate_files": [
+        "sklearn/feature_extraction/text.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-12682",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/scikit-learn__scikit-learn-12682.prompt.txt",
+      "candidate_files": [
+        "sklearn/decomposition/dict_learning.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10323",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sphinx-doc__sphinx-10323.prompt.txt",
+      "candidate_files": [
+        "test_literalinclude.py",
+        "sphinx/directives/code.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10435",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sphinx-doc__sphinx-10435.prompt.txt",
+      "candidate_files": [
+        "sphinx/writers/latex.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10466",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sphinx-doc__sphinx-10466.prompt.txt",
+      "candidate_files": [
+        "sphinx/builders/gettext.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-10673",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sphinx-doc__sphinx-10673.prompt.txt",
+      "candidate_files": [
+        "doc/conf.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-11445",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sphinx-doc__sphinx-11445.prompt.txt",
+      "candidate_files": [
+        "reproduce_error.py",
+        "sphinx/parsers.py",
+        "sphinx/transforms/__init__.py",
+        "sphinx/util/rst.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sympy__sympy-12489",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sympy__sympy-12489.prompt.txt",
+      "candidate_files": [
+        "sympy/combinatorics/permutations.py",
+        "sympy/combinatorics/tests/test_permutations.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sympy__sympy-13091",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sympy__sympy-13091.prompt.txt",
+      "candidate_files": [
+        "sympy/core/basic.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sympy__sympy-13551",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sympy__sympy-13551.prompt.txt",
+      "candidate_files": [
+        "sympy/concrete/products.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sympy__sympy-13615",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sympy__sympy-13615.prompt.txt",
+      "candidate_files": [
+        "sympy/sets/sets.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    },
+    {
+      "instance_id": "sympy__sympy-13757",
+      "status": "not_run_no_accelerated_model",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_no_backend/sympy__sympy-13757.prompt.txt",
+      "candidate_files": [
+        "sympy/polys/polytools.py"
+      ],
+      "backend": "none",
+      "accelerator": "none",
+      "patch": "",
+      "patch_valid": null,
+      "relative_paths": null,
+      "files": [],
+      "apply_check": null,
+      "apply_stderr": "",
+      "error": "No repair model configured. Set HINDSIGHT_REPAIR_MODEL_CMD with an MLX/MPS/Metal backend, or set HINDSIGHT_REPAIR_MLX_MODEL if mlx_lm is installed."
+    }
+  ]
+}

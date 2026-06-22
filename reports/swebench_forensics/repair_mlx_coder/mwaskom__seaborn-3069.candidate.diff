@@ -1,0 +1,21 @@
+diff --git a/seaborn/_core/scales.py b/seaborn/_core/scales.py
+index bbd71ec..d43a17b 100644
+--- a/seaborn/_core/scales.py
++++ b/seaborn/_core/scales.py
+@@ -177,11 +177,11 @@ class Nominal(Scale):
+             name = None  # To work around mpl<3.4 compat issues
+ 
+             def set_default_locators_and_formatters(self, axis):
+-                ...
+-                # axis.set_major_locator(major_locator)
+-                # if minor_locator is not None:
+-                #     axis.set_minor_locator(minor_locator)
+-                # axis.set_major_formatter(major_formatter)
++                axis.grid(False)  # Disable grid for nominal scales
++                axis.set_major_locator(mpl.ticker.FixedLocator(range(len(units_seed))))
++                axis.set_major_formatter(mpl.ticker.FuncFormatter(lambda x, _: units_seed[int(x)] if 0 <= int(x) < len(units_seed) else ''))
++                if axis.axis_name == 'y':
++                    axis.invert_yaxis()  # Invert y-axis for nominal scales
+ 
+         mpl_scale = CatScale(data.name)
+         if axis is None:

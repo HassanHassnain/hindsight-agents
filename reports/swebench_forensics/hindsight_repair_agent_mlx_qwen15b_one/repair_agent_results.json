@@ -1,0 +1,39 @@
+{
+  "prediction_path": "reports/swebench_forensics/hindsight_repair_agent_mlx_qwen15b_one/predictions.jsonl",
+  "summary": {
+    "cases": 1,
+    "backend": "mlx_lm",
+    "backend_available": true,
+    "accelerator": "mlx",
+    "backend_reason": "configured by HINDSIGHT_REPAIR_MLX_MODEL",
+    "patches_generated": 1,
+    "valid_patches": 1,
+    "relative_path_patches": 1,
+    "apply_checked": 1,
+    "apply_clean": 1,
+    "note": "Official resolved counts require running the generated predictions through the SWE-bench Docker evaluator separately."
+  },
+  "results": [
+    {
+      "instance_id": "django__django-10880",
+      "status": "candidate_generated",
+      "prompt_path": "reports/swebench_forensics/hindsight_repair_agent_mlx_qwen15b_one/django__django-10880.prompt.txt",
+      "candidate_files": [
+        "django/db/models/sql/compiler.py"
+      ],
+      "backend": "mlx_lm",
+      "accelerator": "mlx",
+      "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex 87852bc..25ebeff 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -680,6 +680,8 @@ class SQLCompiler:\n                     result.append(name)\n                 else:\n                     r, p = self.compile(transform_function(target, alias))\n+                    if r.startswith('DISTINCT') and 'CASE' in r:\n+                        r = r.replace('DISTINCT', 'DISTINCT ')\n                     result.append(r)\n                     params.append(p)\n         return result, params\n",
+      "patch_valid": true,
+      "relative_paths": true,
+      "files": [
+        "django/db/models/sql/compiler.py"
+      ],
+      "apply_check": true,
+      "apply_stderr": "",
+      "raw_path": "reports/swebench_forensics/hindsight_repair_agent_mlx_qwen15b_one/django__django-10880.raw.txt",
+      "parse_error": null,
+      "patch_path": "reports/swebench_forensics/hindsight_repair_agent_mlx_qwen15b_one/django__django-10880.candidate.diff"
+    }
+  ]
+}

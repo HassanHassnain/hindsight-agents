@@ -1,0 +1,21 @@
+# 🤗 accelerate config for the 3 x RTX 3090 server.
+# Usage: accelerate launch --config_file configs/accelerate_3x3090.yaml -m hindsight.training.train_tracer ...
+#
+# IMPORTANT: this config does NOT hardcode physical GPU indices. Select GPUs by
+# exporting CUDA_VISIBLE_DEVICES to the *UUIDs* of the free GPUs before launch:
+#   export CUDA_VISIBLE_DEVICES=GPU-aaaa...,GPU-bbbb...,GPU-cccc...
+# UUID pinning is immune to index reordering and guarantees a GPU running someone
+# else's job can never be touched. `gpu_ids: all` then uses exactly the masked
+# set; set --num_processes to match how many GPUs you masked in.
+compute_environment: LOCAL_MACHINE
+distributed_type: MULTI_GPU
+downcast_bf16: 'no'
+gpu_ids: all
+machine_rank: 0
+main_training_function: main
+mixed_precision: bf16
+num_machines: 1
+num_processes: 3
+rdzv_backend: static
+same_network: true
+use_cpu: false

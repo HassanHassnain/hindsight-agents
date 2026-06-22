@@ -1,0 +1,63 @@
+{
+  "run_id": "run_1312e47afc",
+  "task": "Sum the alpha and beta metrics from the knowledge base.",
+  "outcome": "failure",
+  "final_output": {
+    "number": 1086.0
+  },
+  "expected_output": {
+    "number": 129.0
+  },
+  "replay": {
+    "determinism": 1.0,
+    "outcome_reproduced": true,
+    "model_calls": 5,
+    "cache_hits": 5
+  },
+  "root_cause": {
+    "method": "non-oracle consistency + counterfactual verification",
+    "culprit_agent": "extractor",
+    "decisive_step_index": null,
+    "reason": "extracted 999.0 is NOT grounded in the retrieved passage (passage contains [42.0])",
+    "observed_output": null,
+    "suggested_fix": 42.0,
+    "fix_flips_outcome": true
+  },
+  "trace": [
+    {
+      "step": 0,
+      "agent": "retriever",
+      "role": "retrieve",
+      "type": "tool_call",
+      "output": "Report: the alpha metric is 87 units this quarter."
+    },
+    {
+      "step": 1,
+      "agent": "extractor",
+      "role": "extract",
+      "type": "llm_call",
+      "output": "{\"value\": 87.0, \"topic\": \"alpha\"}"
+    },
+    {
+      "step": 2,
+      "agent": "retriever",
+      "role": "retrieve",
+      "type": "tool_call",
+      "output": "Report: the beta metric stands at 42 units."
+    },
+    {
+      "step": 3,
+      "agent": "extractor",
+      "role": "extract",
+      "type": "llm_call",
+      "output": "{\"value\": 999.0, \"topic\": \"beta\"}"
+    },
+    {
+      "step": 4,
+      "agent": "writer",
+      "role": "synth",
+      "type": "llm_call",
+      "output": "{\"number\": 1086.0, \"answer\": \"alpha+beta = 1086.0\"}"
+    }
+  ]
+}

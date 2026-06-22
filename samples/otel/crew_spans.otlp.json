@@ -1,0 +1,356 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "hindsight"
+            }
+          },
+          {
+            "key": "hindsight.task",
+            "value": {
+              "stringValue": "Total the quarterly revenue from the knowledge base."
+            }
+          },
+          {
+            "key": "hindsight.outcome",
+            "value": {
+              "stringValue": "failure"
+            }
+          },
+          {
+            "key": "hindsight.app",
+            "value": {
+              "stringValue": "crewai_style"
+            }
+          },
+          {
+            "key": "hindsight.final_output",
+            "value": {
+              "stringValue": "{\"number\": 390.0}"
+            }
+          },
+          {
+            "key": "hindsight.expected_output",
+            "value": {
+              "stringValue": "{\"number\": 360.0}"
+            }
+          },
+          {
+            "key": "hindsight.params",
+            "value": {
+              "stringValue": "{\"facts\": {\"q1\": 120.0, \"q2\": 90.0, \"q3\": 150.0}}"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "hindsight"
+          },
+          "spans": [
+            {
+              "traceId": "run_97801133ac",
+              "spanId": "tool_9fa4bb1ab9",
+              "parentSpanId": "",
+              "name": "data_fetcher.fetch",
+              "kind": "tool_call",
+              "startTimeUnixNano": 1781921311920200192,
+              "endTimeUnixNano": 1781921311920200192,
+              "attributes": [
+                {
+                  "key": "hindsight.agent",
+                  "value": {
+                    "stringValue": "data_fetcher"
+                  }
+                },
+                {
+                  "key": "hindsight.role",
+                  "value": {
+                    "stringValue": "fetch"
+                  }
+                },
+                {
+                  "key": "hindsight.event_type",
+                  "value": {
+                    "stringValue": "tool_call"
+                  }
+                },
+                {
+                  "key": "hindsight.call_id",
+                  "value": {
+                    "stringValue": "fetch:q1"
+                  }
+                },
+                {
+                  "key": "hindsight.output",
+                  "value": {
+                    "stringValue": "120.0"
+                  }
+                },
+                {
+                  "key": "hindsight.inputs",
+                  "value": {
+                    "stringValue": "{\"args\": {\"key\": \"q1\"}}"
+                  }
+                },
+                {
+                  "key": "hindsight.consumes",
+                  "value": {
+                    "stringValue": "[]"
+                  }
+                },
+                {
+                  "key": "hindsight.step_index",
+                  "value": {
+                    "doubleValue": 0.0
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "run_97801133ac",
+              "spanId": "tool_0a9d5cfc5c",
+              "parentSpanId": "",
+              "name": "data_fetcher.fetch",
+              "kind": "tool_call",
+              "startTimeUnixNano": 1781921311920213504,
+              "endTimeUnixNano": 1781921311920213504,
+              "attributes": [
+                {
+                  "key": "hindsight.agent",
+                  "value": {
+                    "stringValue": "data_fetcher"
+                  }
+                },
+                {
+                  "key": "hindsight.role",
+                  "value": {
+                    "stringValue": "fetch"
+                  }
+                },
+                {
+                  "key": "hindsight.event_type",
+                  "value": {
+                    "stringValue": "tool_call"
+                  }
+                },
+                {
+                  "key": "hindsight.call_id",
+                  "value": {
+                    "stringValue": "fetch:q2"
+                  }
+                },
+                {
+                  "key": "hindsight.output",
+                  "value": {
+                    "stringValue": "90.0"
+                  }
+                },
+                {
+                  "key": "hindsight.inputs",
+                  "value": {
+                    "stringValue": "{\"args\": {\"key\": \"q2\"}}"
+                  }
+                },
+                {
+                  "key": "hindsight.consumes",
+                  "value": {
+                    "stringValue": "[]"
+                  }
+                },
+                {
+                  "key": "hindsight.step_index",
+                  "value": {
+                    "doubleValue": 1.0
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "run_97801133ac",
+              "spanId": "tool_331d2ad785",
+              "parentSpanId": "",
+              "name": "data_fetcher.fetch",
+              "kind": "tool_call",
+              "startTimeUnixNano": 1781921311920225792,
+              "endTimeUnixNano": 1781921311920225792,
+              "attributes": [
+                {
+                  "key": "hindsight.agent",
+                  "value": {
+                    "stringValue": "data_fetcher"
+                  }
+                },
+                {
+                  "key": "hindsight.role",
+                  "value": {
+                    "stringValue": "fetch"
+                  }
+                },
+                {
+                  "key": "hindsight.event_type",
+                  "value": {
+                    "stringValue": "tool_call"
+                  }
+                },
+                {
+                  "key": "hindsight.call_id",
+                  "value": {
+                    "stringValue": "fetch:q3"
+                  }
+                },
+                {
+                  "key": "hindsight.output",
+                  "value": {
+                    "stringValue": "150.0"
+                  }
+                },
+                {
+                  "key": "hindsight.inputs",
+                  "value": {
+                    "stringValue": "{\"args\": {\"key\": \"q3\"}}"
+                  }
+                },
+                {
+                  "key": "hindsight.consumes",
+                  "value": {
+                    "stringValue": "[]"
+                  }
+                },
+                {
+                  "key": "hindsight.step_index",
+                  "value": {
+                    "doubleValue": 2.0
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "run_97801133ac",
+              "spanId": "llm_e2cd48249b",
+              "parentSpanId": "",
+              "name": "analyst.analyze",
+              "kind": "llm_call",
+              "startTimeUnixNano": 1781921311920264448,
+              "endTimeUnixNano": 1781921311920264448,
+              "attributes": [
+                {
+                  "key": "hindsight.agent",
+                  "value": {
+                    "stringValue": "analyst"
+                  }
+                },
+                {
+                  "key": "hindsight.role",
+                  "value": {
+                    "stringValue": "analyze"
+                  }
+                },
+                {
+                  "key": "hindsight.event_type",
+                  "value": {
+                    "stringValue": "llm_call"
+                  }
+                },
+                {
+                  "key": "hindsight.call_id",
+                  "value": {
+                    "stringValue": "analyze:0"
+                  }
+                },
+                {
+                  "key": "hindsight.output",
+                  "value": {
+                    "stringValue": "\"{\\\"total\\\": 390.0}\""
+                  }
+                },
+                {
+                  "key": "hindsight.inputs",
+                  "value": {
+                    "stringValue": "{\"prompt\": \"analyze\", \"system\": null, \"tags\": {\"call_id\": \"analyze:0\"}}"
+                  }
+                },
+                {
+                  "key": "hindsight.consumes",
+                  "value": {
+                    "stringValue": "[\"tool_9fa4bb1ab9\", \"tool_0a9d5cfc5c\", \"tool_331d2ad785\"]"
+                  }
+                },
+                {
+                  "key": "hindsight.step_index",
+                  "value": {
+                    "doubleValue": 3.0
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "run_97801133ac",
+              "spanId": "llm_e759bfbcdc",
+              "parentSpanId": "",
+              "name": "reporter.report",
+              "kind": "llm_call",
+              "startTimeUnixNano": 1781921311920287744,
+              "endTimeUnixNano": 1781921311920287744,
+              "attributes": [
+                {
+                  "key": "hindsight.agent",
+                  "value": {
+                    "stringValue": "reporter"
+                  }
+                },
+                {
+                  "key": "hindsight.role",
+                  "value": {
+                    "stringValue": "report"
+                  }
+                },
+                {
+                  "key": "hindsight.event_type",
+                  "value": {
+                    "stringValue": "llm_call"
+                  }
+                },
+                {
+                  "key": "hindsight.call_id",
+                  "value": {
+                    "stringValue": "report:0"
+                  }
+                },
+                {
+                  "key": "hindsight.output",
+                  "value": {
+                    "stringValue": "\"{\\\"number\\\": 390.0, \\\"answer\\\": \\\"Total = 390.0\\\"}\""
+                  }
+                },
+                {
+                  "key": "hindsight.inputs",
+                  "value": {
+                    "stringValue": "{\"prompt\": \"report\", \"system\": null, \"tags\": {\"call_id\": \"report:0\"}}"
+                  }
+                },
+                {
+                  "key": "hindsight.consumes",
+                  "value": {
+                    "stringValue": "[\"llm_e2cd48249b\"]"
+                  }
+                },
+                {
+                  "key": "hindsight.step_index",
+                  "value": {
+                    "doubleValue": 4.0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
