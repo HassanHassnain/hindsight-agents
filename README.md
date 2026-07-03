@@ -1,6 +1,15 @@
-# Hindsight
+<h1 align="center">Hindsight</h1>
 
-**Record, replay, and automatically attribute failures in multi-agent LLM systems.**
+<p align="center">
+  <strong>Record, replay, and automatically attribute failures in multi-agent LLM systems.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/HassanHassnain/hindsight-agents/actions/workflows/ci.yml"><img src="https://github.com/HassanHassnain/hindsight-agents/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.9%2B-4f46e5" alt="Python 3.9+"></a>
+  <a href="#quickstart"><img src="https://img.shields.io/badge/runs-offline%20%C2%B7%20%240%20API%20cost-059669" alt="Runs offline, zero API cost"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-64748b" alt="License: MIT"></a>
+</p>
 
 <p align="center">
   <img src="docs/assets/hindsight-pipeline.svg" alt="Hindsight pipeline: record a trace, replay it deterministically, attribute the decisive culprit step, then suggest and verify a fix" width="100%">
@@ -9,74 +18,56 @@
 Multi-agent LLM systems fail opaquely: an answer is wrong, but *which* agent, at
 *which* step, caused it? Manual log archaeology doesn't scale, and the best
 published automatic methods still only reach ~**53.5%** agent-level and ~**14.2%**
-step-level accuracy on the Who&When benchmark — so there is real headroom.
+step-level accuracy on the Who&When benchmark - so there is real headroom.
 
 Hindsight is a framework-agnostic **observability + debugging suite** that closes
 the loop:
 
 1. **Record** every LLM call, tool I/O, and agent step into a structured trace
    (OpenTelemetry-inspired schema).
-2. **Replay** any run deterministically — a response cache pins every model
+2. **Replay** any run deterministically - a response cache pins every model
    output, giving bit-for-bit reproduction even when the underlying provider is
    stochastic (**100% replay determinism** in our tests).
 3. **Attribute** the failure three ways: an **oracle counterfactual search**
    (the upper bound / auto-labeler), **learned** models (GBM/GNN, and a QLoRA
-   fine-tuned LM tracer), and — the practical workflow — a **non-oracle
+   fine-tuned LM tracer), and - the practical workflow - a **non-oracle
    consistency-counterfactual** that re-derives each step from its own inputs,
    names the culprit, **suggests a fix, and verifies the fix by replaying it**.
 
-**The headline finding:** in-distribution, learned attribution *saturates* (≈0.99)
-— but under realistic distribution shift (unseen failure types/agents) it
-**collapses** (GBM → 0.00, a fine-tuned 7B → 0.27). The training-free non-oracle
-consistency-counterfactual **stays 0.97–1.0 under that same shift, at zero replay
-cost** — so the deliverable is a debugging workflow that *keeps working when
-forward-only attribution breaks down*. See [§ distribution-shift](#does-it-generalize-distribution-shift-study).
+Here is the whole loop in one command - real output, fully offline:
+
+<p align="center">
+  <img src="docs/assets/hindsight-demo.gif" alt="Animated terminal: hindsight demo records a failing run, replays it with determinism 1.000, the oracle and the non-oracle attributor both name planner step 0 as the culprit, a fix is suggested and verified by counterfactual replay - the outcome flips" width="100%">
+</p>
+
+> **The headline finding:** in-distribution, learned attribution *saturates* (≈0.99)
+> - but under realistic distribution shift (unseen failure types/agents) it
+> **collapses** (GBM → 0.00, a fine-tuned 7B → 0.27). The training-free non-oracle
+> consistency-counterfactual **stays 0.97-1.0 under that same shift, at zero replay
+> cost** - so the deliverable is a debugging workflow that *keeps working when
+> forward-only attribution breaks down*. See [§ distribution-shift](#does-it-generalize-distribution-shift-study).
 
 Everything runs **offline with zero API cost** by default (a deterministic mock
 LLM drives the whole pipeline); Anthropic, OpenAI, and **local open-weights**
 backends are available behind one interface.
 
----
+## Contents
 
-## Headline results
-
-Seeded-bug corpus of 300 labeled multi-agent failures, stratified 60/40
-train/test (test = 120), `seed=0`. Reproduce with `hindsight eval`.
-
-| Method | Agent acc | Step acc | Extra runs | Notes |
-|---|---:|---:|---:|---|
-| `heuristic_random` | ~0.15 | ~0.12 | 0 | lower bound |
-| `heuristic_last` | 0.167 | 0.167 | 0 | "blame the last step" |
-| `llm_judge_all_at_once` (offline mock) | 0.167 | 0.167 | 0 | recency-bias proxy¹ |
-| `heuristic_first` | 0.333 | 0.333 | 0 | "blame the first step" |
-| `learned_gbm` *(structural only)* | 0.508 | 0.508 | 0 | **ablation** |
-| `learned_logreg` (all features) | 0.825 | 0.825 | 0 | deployable |
-| **`learned_gbm`** (all features) | **0.983** | **0.983** | 0 | **deployable, 1 pass** |
-| **`counterfactual`** | **1.000** | **1.000** | 4.4 | oracle / auto-labeler |
-
-Three things to read off this table:
-
-- **Counterfactual replay localizes every single-fault failure** (agent *and*
-  step), at the cost of ~4.4 extra trajectory replays per run. It is a *causal*
-  method — it intervenes on each step and observes the effect — which is why it
-  succeeds where forward-only LLM judges fail. This is also a free **auto-labeler**
-  (the same recipe AgenTracer uses to build training data).
-- **The learned graph model recovers 98.3%** of that accuracy in a **single
-  forward pass with no replay and no oracle** — it distills the expensive causal
-  signal into a cheap, deployable predictor.
-- **The ablation is the proof it's real signal, not leakage:** structural/positional
-  features alone get 0.508; adding **graph-consistency features** (is this value an
-  outlier among its siblings? does it match what it consumed? does it match an
-  aggregation of its inputs?) jumps it to 0.983. Those features are computed purely
-  from trace contents — exactly what a deployed attributor sees.
-
-¹ With the default offline mock model there is no real reasoning, so the LLM-judge
-baselines fall back to the documented recency bias of judges. Run for real with a
-local open model (`python -m hindsight.training.eval_llm_judge`, no API cost on your
-own GPUs): **real Qwen2.5-7B judge = 0.589 agent / 0.577 step in-distribution**
-(matching the ~0.535 Who&When ceiling) and **0.406 on the unseen-agent split** — a
-legitimate baseline, still far below the non-oracle consistency method (0.972 there).
-See [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+- [Quickstart](#quickstart)
+- [Headline results](#headline-results)
+- [How it works](#how-it-works)
+- [Benchmarks & external validation](#benchmarks--external-validation)
+  - [Multi-tool benchmark (`tool_agent`)](#multi-tool-benchmark-tool_agent---the-realistic-world)
+  - [Realistic case studies + framework integration](#realistic-case-studies--framework-integration)
+  - [External validation (Who&When)](#external-validation-public-whowhen-benchmark)
+  - [Benchmark leaderboard](#benchmark-leaderboard-internal--public)
+  - [TraceElephant / SWE-bench replay](#reproducible-replay-test-traceelephant--swe-bench---the-sharpest-result)
+  - [SWE-bench repair ceiling](#swe-bench-repair-oracle-ceiling--a-measured-repair-baseline)
+- [Scaling up (GPU tier)](#scaling-up-gpu-tier---trained--measured)
+  - [Does it generalize? (distribution-shift study)](#does-it-generalize-distribution-shift-study)
+- [Relationship to the literature](#relationship-to-the-literature)
+- [Scientific honesty](#scientific-honesty)
+- [Repository map](#repository-map) · [Documentation](#documentation) · [Contributing](#contributing--development) · [Citation](#citation)
 
 ---
 
@@ -98,17 +89,115 @@ python examples/langgraph_demo.py
 python examples/nonoracle_debug.py        # the non-oracle debugging workflow
 ```
 
-### Multi-tool benchmark (`tool_agent`) — the realistic world
+Or drive it from Python:
+
+```python
+from hindsight.corpus import generate
+from hindsight.replay import replay
+from hindsight.attribution import CounterfactualAttributor, LearnedAttributor
+
+runs = generate(40)                       # labeled failures from the demo app
+print(replay(runs[0]).determinism)        # 1.0  - deterministic time-travel replay
+
+cf = CounterfactualAttributor().attribute(runs[0])
+print(cf.predicted_agent, cf.predicted_step_index)   # the culprit + decisive step
+
+learned = LearnedAttributor(model="gbm").fit(runs[10:])
+print(learned.attribute(runs[0]).predicted_agent)    # one-pass prediction, no replay
+```
+
+`./demo.sh` runs a 60-second tour of all five workflows (non-oracle debug, case
+studies, LangGraph, OTel import, applicability detector) - all offline.
+
+---
+
+## Headline results
+
+Seeded-bug corpus of 300 labeled multi-agent failures, stratified 60/40
+train/test (test = 120), `seed=0`. Reproduce with `hindsight eval`.
+
+<p align="center">
+  <img src="docs/assets/hindsight-results.svg" alt="Bar chart of agent-level attribution accuracy on 120 held-out failures: counterfactual oracle 1.000, learned GBM with all features 0.983, logistic regression 0.825, GBM with structural features only 0.508, blame-the-first-step 0.333, LLM judge and blame-the-last-step 0.167, random about 0.15" width="100%">
+</p>
+
+| Method | Agent acc | Step acc | Extra runs | Notes |
+|---|---:|---:|---:|---|
+| `heuristic_random` | ~0.15 | ~0.12 | 0 | lower bound |
+| `heuristic_last` | 0.167 | 0.167 | 0 | "blame the last step" |
+| `llm_judge_all_at_once` (offline mock) | 0.167 | 0.167 | 0 | recency-bias proxy¹ |
+| `heuristic_first` | 0.333 | 0.333 | 0 | "blame the first step" |
+| `learned_gbm` *(structural only)* | 0.508 | 0.508 | 0 | **ablation** |
+| `learned_logreg` (all features) | 0.825 | 0.825 | 0 | deployable |
+| **`learned_gbm`** (all features) | **0.983** | **0.983** | 0 | **deployable, 1 pass** |
+| **`counterfactual`** | **1.000** | **1.000** | 4.4 | oracle / auto-labeler |
+
+Three things to read off this table:
+
+- **Counterfactual replay localizes every single-fault failure** (agent *and*
+  step), at the cost of ~4.4 extra trajectory replays per run. It is a *causal*
+  method - it intervenes on each step and observes the effect - which is why it
+  succeeds where forward-only LLM judges fail. This is also a free **auto-labeler**
+  (the same recipe AgenTracer uses to build training data).
+- **The learned graph model recovers 98.3%** of that accuracy in a **single
+  forward pass with no replay and no oracle** - it distills the expensive causal
+  signal into a cheap, deployable predictor.
+- **The ablation is the proof it's real signal, not leakage:** structural/positional
+  features alone get 0.508; adding **graph-consistency features** (is this value an
+  outlier among its siblings? does it match what it consumed? does it match an
+  aggregation of its inputs?) jumps it to 0.983. Those features are computed purely
+  from trace contents - exactly what a deployed attributor sees.
+
+¹ With the default offline mock model there is no real reasoning, so the LLM-judge
+baselines fall back to the documented recency bias of judges. Run for real with a
+local open model (`python -m hindsight.training.eval_llm_judge`, no API cost on your
+own GPUs): **real Qwen2.5-7B judge = 0.589 agent / 0.577 step in-distribution**
+(matching the ~0.535 Who&When ceiling) and **0.406 on the unseen-agent split** - a
+legitimate baseline, still far below the non-oracle consistency method (0.972 there).
+See [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+---
+
+## How it works
+
+<p align="center">
+  <img src="docs/assets/hindsight-architecture.svg" alt="Architecture: a recorder turns any multi-agent app (LangGraph, OpenTelemetry, or custom) into a structured JSONL trace of Run and Events; the trace powers deterministic replay (determinism 1.000), an execution graph with structural and consistency features, and a counterfactual root-cause search; the counterfactual auto-labels training data for the learned attributor (GBM, logreg, GraphSAGE GNN, QLoRA-7B), and the fix loop patches the culprit step and verifies the fix by replay" width="100%">
+</p>
+
+- **Schema** (`hindsight.schema`) - `Run` / `Event` data model; the "decisive error
+  step" is defined exactly as in Who&When: *the earliest mistake whose correction
+  flips failure into success*.
+- **Providers** (`hindsight.providers`) - `mock` (default, deterministic, free),
+  `anthropic`, `openai`, `local` (vLLM/TGI on your own GPUs → still free).
+- **Recorder / Replay** - non-invasive instrumentation; the response cache is the
+  determinization layer that makes replay (and counterfactuals) possible.
+- **Corpus** (`hindsight.corpus`) - a 5-agent demo app (planner → researcher →
+  calculator → writer → critic), 6 programmed fault types, and a self-verifying
+  generator (every clean run must pass, every faulty run must fail).
+- **Attribution** (`hindsight.attribution`) - `heuristic`, `llm_judge`,
+  `counterfactual`, `learned` (sklearn), `gnn` (torch_geometric).
+- **Eval** (`hindsight.eval`) - stratified split, `accuracy@agent` / `accuracy@step`,
+  overhead, ablations, and a loader for the real **Who&When** benchmark.
+- **Dashboard** (`hindsight.dashboard`) - one self-contained HTML file: trace
+  timeline, execution graph, and attribution verdict per run.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+
+---
+
+## Benchmarks & external validation
+
+### Multi-tool benchmark (`tool_agent`) - the realistic world
+
 A planner orchestrating **6 local tools** (retrieve/RAG, search, memory, calc, code,
 file) with **10 in-trace-detectable fault families plus hard families** (`source_corrupt`,
 `multi_fault`), enabling an **unseen-tool** split. Six attribution modes are kept clearly
-separate — **A** learned, **B** consistency, **C** tool-verified (re-run the tool), **D**
+separate - **A** learned, **B** consistency, **C** tool-verified (re-run the tool), **D**
 local-LLM repair, **E** human-in-the-loop, **F** oracle (upper bound).
 
 - **On in-trace-detectable faults** (incl. unseen tools): pure non-oracle detection
   (B∪C, no replay, no labels) reaches **1.000** vs the learned GBM at 0.44 (unseen tool)
   → 0.00 (held-out fault type), with verified-fix 1.000.
-- **On the hard suite (the honest number):** hybrid aggregate **0.786** — because a
+- **On the hard suite (the honest number):** hybrid aggregate **0.786** - because a
   corrupted *knowledge source* (`source_corrupt`) is **undetectable by every trace-based
   method, including the oracle counterfactual (all 0.00)**; only a data-oracle catches it.
   Multi-fault: detection finds both (top-3 recall 1.0) but a single verified fix can't
@@ -116,37 +205,41 @@ local-LLM repair, **E** human-in-the-loop, **F** oracle (upper bound).
   **0.13 → 0.63** after N-candidate replay-verification, still below deterministic modes.
 
 Full per-fault-type breakdown + claim audit: [analysis/RESULTS.md](analysis/RESULTS.md)
-(Parts II–III).
+(Parts II-III).
 
 ### Realistic case studies + framework integration
+
 ```bash
 python examples/case_studies_demo.py   # 4 real workflows, full loop, artifacts -> samples/
 python examples/langgraph_demo.py      # a real langgraph.StateGraph, end to end
 ```
+
 - **Case-study suite** (`hindsight.casestudies`): RAG answer-grounding, test-driven code
-  repair, config editing, writer/critic/reviser — each records a failing run, replays it,
+  repair, config editing, writer/critic/reviser - each records a failing run, replays it,
   localizes the cause via that domain's **invariant**, proposes a fix, and **verifies it by
   replay**. Shows the approach generalizes across domains, not just one synthetic app.
 - **Two integration paths:** (1) a polished **LangGraph** `StateGraph` demo; (2) a
   framework-agnostic **OpenTelemetry** import/export (`hindsight.otel.run_to_otel` /
-  `otel_to_run`) — round-trip is attribution-preserving, so any OTel-instrumented agent can
+  `otel_to_run`) - round-trip is attribution-preserving, so any OTel-instrumented agent can
   be debugged here. **Adapter API:** instrument your own agent with `GraphTrace`
-  (`reason(...)` / `tool(...)`) or `adapters.generic.traced_tool` — see
+  (`reason(...)` / `tool(...)`) or `adapters.generic.traced_tool` - see
   [docs/ADAPTERS.md](docs/ADAPTERS.md).
-- **Honest hard limits** (RESULTS Part III–IV): a corrupted knowledge *source* defeats
+- **Honest hard limits** (RESULTS Part III-IV): a corrupted knowledge *source* defeats
   every trace-based method incl. the oracle (0.00); on a mixed run with one detectable +
   one undetectable fault, the system finds the detectable one but **misses the undetectable
   root** (top-3 recall 0.50, first-causal 0.00).
 
 ### External validation (public Who&When benchmark)
+
 ```bash
 python analysis/whoandwhen_eval.py algorithm     # real public traces (HF Kevin355/Who_and_When)
 python examples/otel_import_demo.py              # a non-LangGraph crew, analyzed via OTLP
 ```
+
 Hindsight loads the **public Who&When** failure-attribution dataset
 (`hindsight.eval.whoandwhen`) and runs the *fair* modes on it. Honest finding: on logged
 NL conversations there is **no replayable tool or checkable invariant**, so consistency /
-tool-verified / counterfactual **cannot run** — Hindsight reduces to the LLM-judge
+tool-verified / counterfactual **cannot run** - Hindsight reduces to the LLM-judge
 baseline there (a local 7B judge gets 0.238 agent-acc, below "blame first step" 0.492;
 the ~0.535 ceiling needs frontier models). **What this establishes:** Hindsight's
 distinctive value is real **where agents call deterministic tools or declare step
@@ -155,14 +248,15 @@ report infra) on arbitrary traces. Full analysis: [analysis/RESULTS.md](analysis
 (Part V).
 
 ### Benchmark leaderboard (internal + public)
+
 Best non-oracle method per benchmark. "Distinctive modes" = consistency / tool-verified /
 counterfactual / verified-fix (need replayable tools or checkable invariants).
 
 | benchmark | n | agent acc | step acc | top-3 agent | distinctive modes |
 |---|--:|--:|--:|--:|:--:|
 | internal toolbench (in-trace faults) | 800 | **1.000** | 1.000 | 1.000 | ✅ supported |
-| internal hard suite (incl. source/multi) | 700 | 0.786 | — | — | ✅ (0.00 on source faults) |
-| realistic case studies | 4 | 4/4 localized + verified | — | — | ✅ supported |
+| internal hard suite (incl. source/multi) | 700 | 0.786 | - | - | ✅ (0.00 on source faults) |
+| realistic case studies | 4 | 4/4 localized + verified | - | - | ✅ supported |
 | **Who&When / algorithm** (public) | 126 | 0.492ʰ / 0.480ᵍ / 0.238ʲ | 0.30ᵍ | 1.00ᵍ | ❌ N/A (logged NL) |
 | **Who&When / handcrafted** (public) | 58 | 0.522ᵍ | 0.087 | 0.78ᵍ | ❌ N/A |
 | **TraceElephant / swe-agent** (public) | 44 | 0.795ʰ / 0.611ᵍ | 0.11 | 1.00ᵍ | ✅ full Docker run¹ |
@@ -170,7 +264,7 @@ counterfactual / verified-fix (need replayable tools or checkable invariants).
 
 ʰ heuristic-first · ᵍ learned GBM (60/40) · ʲ real local 7B LLM-judge. Published Who&When
 ceiling (frontier model) ≈ 0.535 / 0.142. (top-3 agent is near-trivial when traces have
-≤3 agents — read top-1.) ¹ SWE-bench has a test-suite invariant + reproducible repo. The
+≤3 agents - read top-1.) ¹ SWE-bench has a test-suite invariant + reproducible repo. The
 raw-action harness emits 44 SWE-bench prediction records (40 non-empty patches). The official
 Docker evaluator submitted all 44, completed the 40 non-empty patches, counted 4 empty
 patches, and reported **0 resolved / 40 unresolved / 0 errors** in
@@ -185,11 +279,12 @@ official SWE-bench run completed 5 before the long-tail batch was stopped; all 5
 cases resolved. See
 `reports/swebench_forensics/synthesized_repair_loop/SYNTHESIZED_REPAIR_RESULTS.md`.
 
-### Reproducible-replay test (TraceElephant / SWE-bench) — the sharpest result
+### Reproducible-replay test (TraceElephant / SWE-bench) - the sharpest result
+
 `python analysis/traceelephant_replay.py` audits all 220 TraceElephant traces and runs the
 non-Docker modes. The finding that motivates the whole approach: on the 44 SWE-agent
 traces, **trace-only attribution scores 0.000** with an error-evidence detector (the
-mistakes are *semantically wrong but syntactically successful* edits — invisible without
+mistakes are *semantically wrong but syntactically successful* edits - invisible without
 re-running the tests), and step accuracy ~0 for every trace-only method. The
 tool-verified/counterfactual modes are the ones that *can* catch these; they're applicable
 to the 44 SWE-agent traces. The Docker harness (`hindsight.eval.swebench_harness`) now
@@ -205,26 +300,27 @@ repair-loop proof point, not a full 44-task automated repair claim.
 Full write-up: [PAPER.md](PAPER.md) and [analysis/RESULTS.md](analysis/RESULTS.md) Part VII.
 
 ### SWE-bench repair: oracle ceiling + a measured repair baseline
+
 Beyond replaying SWE-agent's own (failed) edits, Hindsight ships a general repair-agent
-entrypoint — `python -m hindsight.eval.swebench_repair_agent` — that turns the issue text,
+entrypoint - `python -m hindsight.eval.swebench_repair_agent` - that turns the issue text,
 Hindsight's forensic localization, the official failing-test output, and bounded repository
 context into a prompt for a code model, validates the returned unified diff, and writes
 SWE-bench predictions. A companion tool (`hindsight.eval.swebench_gold_ceiling`) first
 measures how many targets are *winnable offline* by running each instance's **gold** patch
-through the official Docker evaluator — the honest denominator for any repair model.
+through the official Docker evaluator - the honest denominator for any repair model.
 
 Measured on the 40 non-empty forensic targets via the official harness (reproducible end to
-end on Apple silicon — QEMU x86_64 Docker — with [scripts/resolve_swebench.sh](scripts/resolve_swebench.sh)):
+end on Apple silicon - QEMU x86_64 Docker - with [scripts/resolve_swebench.sh](scripts/resolve_swebench.sh)):
 
 | Measurement | Result |
 |---|---:|
-| **Oracle ceiling** — gold patch resolves offline | **39 / 40** |
-| 14B repair baseline (Qwen2.5-Coder-14B 4-bit, best-of-5) — patches generated | 32 / 39 |
+| **Oracle ceiling** - gold patch resolves offline | **39 / 40** |
+| 14B repair baseline (Qwen2.5-Coder-14B 4-bit, best-of-5) - patches generated | 32 / 39 |
 | &nbsp;&nbsp;… apply cleanly (`git apply`) | 29 / 32 |
 | &nbsp;&nbsp;… resolve `FAIL_TO_PASS` | **0 / 32** |
 
 The **oracle ceiling validates the whole pipeline** (localization → harness → eval): 39 of 40
-targets are solvable offline — only `psf__requests-1724` needs network its sealed sandbox
+targets are solvable offline - only `psf__requests-1724` needs network its sealed sandbox
 lacks. The local 14B repair baseline is deliberately reported as-is: it generates apply-clean,
 right-*file* patches that **do not fix the bug** (the "right file, wrong fix" pattern, now
 confirmed at model scale rather than as a localization gap). Full write-up:
@@ -243,71 +339,9 @@ python -m hindsight.eval.swebench_repair_agent \
 Use `--allow-cpu-model` only when CPU execution and memory pressure are explicitly acceptable.
 Official Docker evaluation remains a separate step (`scripts/resolve_swebench.sh eval`).
 
-Or in Python:
-
-```python
-from hindsight.corpus import generate
-from hindsight.replay import replay
-from hindsight.attribution import CounterfactualAttributor, LearnedAttributor
-
-runs = generate(40)                       # labeled failures from the demo app
-print(replay(runs[0]).determinism)        # 1.0  — deterministic time-travel replay
-
-cf = CounterfactualAttributor().attribute(runs[0])
-print(cf.predicted_agent, cf.predicted_step_index)   # the culprit + decisive step
-
-learned = LearnedAttributor(model="gbm").fit(runs[10:])
-print(learned.attribute(runs[0]).predicted_agent)    # one-pass prediction, no replay
-```
-
 ---
 
-## How it works
-
-```
-            ┌─────────────┐   record    ┌──────────────┐
- agents ───▶│  Recorder    │────────────▶│  Trace (JSONL)│
- (any LLM)  │ (OTel-style) │             │  Run + Events │
-            └─────────────┘             └──────┬───────┘
-                                               │
-              ┌────────────────────────────────┼───────────────────────────┐
-              ▼                                 ▼                           ▼
-     ┌──────────────────┐          ┌────────────────────────┐    ┌──────────────────┐
-     │ Deterministic     │          │ Execution graph         │    │ Counterfactual    │
-     │ replay (cache =    │          │ + features              │    │ root-cause search │
-     │ determinization)   │          │ (structural +           │    │ (delta-debug via  │
-     │  → 100% determinism│          │  consistency)           │    │  replay+oracle)   │
-     └──────────────────┘          └───────────┬────────────┘    └─────────┬────────┘
-                                                 │  train on labels          │
-                                                 ▼                           │
-                                       ┌────────────────────┐  distills      │
-                                       │ Learned attributor  │◀───────────────┘
-                                       │ (GBM / logreg / GNN)│
-                                       └────────────────────┘
-```
-
-- **Schema** (`hindsight.schema`) — `Run` / `Event` data model; the "decisive error
-  step" is defined exactly as in Who&When: *the earliest mistake whose correction
-  flips failure into success*.
-- **Providers** (`hindsight.providers`) — `mock` (default, deterministic, free),
-  `anthropic`, `openai`, `local` (vLLM/TGI on your own GPUs → still free).
-- **Recorder / Replay** — non-invasive instrumentation; the response cache is the
-  determinization layer that makes replay (and counterfactuals) possible.
-- **Corpus** (`hindsight.corpus`) — a 5-agent demo app (planner → researcher →
-  calculator → writer → critic), 6 programmed fault types, and a self-verifying
-  generator (every clean run must pass, every faulty run must fail).
-- **Attribution** (`hindsight.attribution`) — `heuristic`, `llm_judge`,
-  `counterfactual`, `learned` (sklearn), `gnn` (torch_geometric).
-- **Eval** (`hindsight.eval`) — stratified split, `accuracy@agent` / `accuracy@step`,
-  overhead, ablations, and a loader for the real **Who&When** benchmark.
-- **Dashboard** (`hindsight.dashboard`) — one self-contained HTML file: trace
-  timeline, execution graph, and attribution verdict per run.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
-
----
-
-## Scaling up (GPU tier) — trained & measured
+## Scaling up (GPU tier) - trained & measured
 
 The core is CPU-only and free. The GPU tier was **actually trained and evaluated**
 on a multi-RTX-3090 box (corpus scaled to **5,000** labeled failures, stratified
@@ -325,7 +359,7 @@ on a multi-RTX-3090 box (corpus scaled to **5,000** labeled failures, stratified
 | **`counterfactual`** | **1.000** | **1.000** | oracle / auto-labeler (~4.4 replays) |
 
 The **fine-tuned 7B LM tracer matches the counterfactual oracle to within 0.2pt in a
-single forward pass with no replay** — the strongest deployable attributor, and an
+single forward pass with no replay** - the strongest deployable attributor, and an
 open, reproducible analogue of AgenTracer-8B. The GraphSAGE GNN (0.842) is an honest
 message-passing baseline that *underperforms* the tabular GBM, because mean
 aggregation over-smooths the per-node consistency signal the GBM reads directly.
@@ -351,7 +385,7 @@ python -m hindsight.training.eval_tracer --corpus data/corpus/corpus_5k.jsonl \
 [configs/accelerate_3x3090.yaml](configs/accelerate_3x3090.yaml) and the trainer
 supports it (`device_map={"":local_rank}`, with UUID masking so another user's busy
 GPU is never touched). The 7B fits in 4-bit on **one** 3090, so single-GPU training
-is the default and needs no NCCL — which also sidesteps boxes where a faulty GPU
+is the default and needs no NCCL - which also sidesteps boxes where a faulty GPU
 breaks NVML and therefore NCCL's device enumeration. Serve the adapter with
 `vllm ... --tensor-parallel-size N` and point `provider=local` at it for zero-cost
 inference. See [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -359,28 +393,32 @@ inference. See [docs/ROADMAP.md](docs/ROADMAP.md).
 ### Does it generalize? (distribution-shift study)
 
 A random split lets a learned model memorize per-fault-type patterns, so we also test
-under **fault-type holdout** — train on some fault types, evaluate on *unseen* ones.
+under **fault-type holdout** - train on some fault types, evaluate on *unseen* ones.
 The `counterfactual` method trains nothing, so it's the control: it stays **1.000 on
 every split**, proving each held-out test is solvable and any learned drop is a real
 generalization gap.
 
+<p align="center">
+  <img src="docs/assets/hindsight-shift-study.svg" alt="Grouped bar chart: in-distribution, learned GBM 0.992, LM tracer 0.998, consistency 0.983, oracle 1.000; on unseen culprit agents the GBM collapses to 0.000 and the 7B tracer to 0.274 while training-free consistency stays at 0.972 and the oracle at 1.000" width="100%">
+</p>
+
 | Held-out at test time | CF (oracle) | **consistency (non-oracle)** | lm_tracer (7B) | learned_gbm |
 |---|--:|--:|--:|--:|
-| — (random, in-distribution) | 1.000 | 0.983 | 0.998 | 0.992 |
+| - (random, in-distribution) | 1.000 | 0.983 | 0.998 | 0.992 |
 | new mechanism, **seen** culprit agent | 1.000 | **1.000** | 0.995 | 0.634 |
 | **unseen** culprit agents (writer+critic) | 1.000 | **0.972** | 0.274 | 0.000 |
 | **unseen** agent, needs external truth (researcher) | 1.000 | 1.000* | 0.024 | 0.000 |
 
-\* via a source-outlier heuristic; the *strict* consistency variant is the clean story —
+\* via a source-outlier heuristic; the *strict* consistency variant is the clean story  -
 **1.000 on every fault with an in-trace contradiction (5/6) and a principled 0.000 on the
 one fabricated-source fault** no forward method can catch.
 
 The story is *much stronger* than the saturated number. **(1)** Learned attribution
 (GBM, and a QLoRA 7B tracer) saturates in-distribution but **collapses under
-distribution shift** — GBM → 0.000 on novel failure modes, the 7B tracer → 0.274 on
-unseen agents (and a *newer* Qwen3-8B did *worse*, 0.000 — the gap is not a model-size
+distribution shift** - GBM → 0.000 on novel failure modes, the 7B tracer → 0.274 on
+unseen agents (and a *newer* Qwen3-8B did *worse*, 0.000 - the gap is not a model-size
 problem). **(2)** The **training-free non-oracle consistency-counterfactual stays
-0.97–1.0 under the same shift, at zero replay cost**, because it re-derives each step
+0.97-1.0 under the same shift, at zero replay cost**, because it re-derives each step
 from its inputs instead of memorizing fault types. **(3)** The oracle counterfactual
 (1.000 everywhere) is the upper bound and the auto-labeler. So: learned methods are a
 fast in-distribution predictor; the **non-oracle consistency method is the robust,
@@ -393,14 +431,14 @@ matrices: [analysis/RESULTS.md](analysis/RESULTS.md).
 
 ## Relationship to the literature
 
-Hindsight merges two ideas into one tool and grounds them in the 2025–2026
+Hindsight merges two ideas into one tool and grounds them in the 2025-2026
 failure-attribution literature:
 
-- **Who&When** (Zhang et al., ICML 2025 Spotlight) — defines automated failure
+- **Who&When** (Zhang et al., ICML 2025 Spotlight) - defines automated failure
   attribution and the decisive-step metric; best method ~53.5% / 14.2%.
-- **AgenTracer** (2025) — auto-labels failures via *counterfactual replay + fault
+- **AgenTracer** (2025) - auto-labels failures via *counterfactual replay + fault
   injection*; Hindsight implements this as an open, deterministic, free pipeline.
-- **Seeing the Whole Elephant / TraceElephant** (2026) — argues attribution needs
+- **Seeing the Whole Elephant / TraceElephant** (2026) - argues attribution needs
   the *complete execution narrative*; Hindsight's recorder captures inputs +
   context by design, not just outputs.
 
@@ -411,7 +449,7 @@ real Who&When data.
 
 The headline corpus is **synthetic and controlled** so labels are exact and the
 pipeline is free and reproducible. The counterfactual attributor's perfect score
-is *expected* — it has an oracle (the clean re-execution) and is best understood as
+is *expected* - it has an oracle (the clean re-execution) and is best understood as
 the auto-labeler / upper bound. The interesting result is the **learned model
 approaching it without replay or oracle** on a held-out split. Real benchmarks like
 Who&When are harder; the same attributors run on them via `hindsight.eval.load_whoandwhen`.
@@ -428,6 +466,70 @@ Three caveats we checked and report openly (see [analysis/](analysis/)):
   models degrade or collapse; we report this distribution-shift study above rather than
   only the saturated random-split number.
 
+---
+
+## Repository map
+
+```
+src/hindsight/        core library
+├── schema.py         Run / Event trace model (OTel-inspired)
+├── recorder/         non-invasive instrumentation
+├── replay/           response-cache determinization + replay engine
+├── attribution/      heuristic · llm_judge · counterfactual · learned · gnn
+├── graph/            execution graph + structural/consistency features
+├── eval/             harness, metrics, Who&When / TraceElephant / SWE-bench loaders
+├── training/         GraphSAGE GNN + QLoRA LM-tracer training & eval
+├── providers/        mock (default) · anthropic · openai · local
+├── adapters/         GraphTrace / traced_tool + LangGraph, OTel bridges
+├── casestudies.py    RAG · code-repair · config · writer-critic suites
+└── dashboard/, viewer.py   self-contained HTML reports
+examples/             quickstart · langgraph · nonoracle debug · case studies · OTel import
+analysis/             RESULTS.md + every eval/audit script (reproduce all claims)
+reports/              frozen artifacts: SWE-bench official runs, forensics, repair loops
+docs/                 architecture · schema · adapters · benchmarks · roadmap
+tests/                15 CI suites; CI also runs the full offline smoke pipeline
+```
+
+## Documentation
+
+| Document | What's inside |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | full system design |
+| [docs/SCHEMA.md](docs/SCHEMA.md) | the `Run` / `Event` trace format |
+| [docs/ADAPTERS.md](docs/ADAPTERS.md) | instrumenting your own agent (`GraphTrace`, `traced_tool`, OTel) |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | citations + running the public benchmarks |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | what's next |
+| [analysis/RESULTS.md](analysis/RESULTS.md) | Parts I-VII: every number in this README, with confusion matrices |
+| [PAPER.md](PAPER.md) | the write-up |
+
+## Contributing & development
+
+```bash
+pip install -e ".[dev]"
+ruff check src/ tests/    # lint
+pytest -q                 # 15 test suites, CPU-only
+```
+
+CI runs lint + tests on Python 3.9-3.11, then the offline smoke pipeline
+(`hindsight demo` + `hindsight eval --n 120`) - so every claim in the quickstart is
+exercised on every push. Issues and PRs are welcome, especially new framework
+adapters ([docs/ADAPTERS.md](docs/ADAPTERS.md)) and additional public-benchmark
+loaders.
+
+## Citation
+
+If you use Hindsight in your research, please cite:
+
+```bibtex
+@software{hasnain_hindsight_2026,
+  author = {Hasnain, Hassan},
+  title  = {Hindsight: record, replay, and automatically attribute
+            failures in multi-agent LLM systems},
+  year   = {2026},
+  url    = {https://github.com/HassanHassnain/hindsight-agents}
+}
+```
+
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 424" width="960" height="424" role="img" aria-label="Headline results on the seeded-bug corpus, 120 held-out failures. Counterfactual oracle 1.000, learned GBM with all features 0.983, logistic regression 0.825, GBM with structural features only 0.508, blame-the-first-step 0.333, LLM judge and blame-the-last-step 0.167, random 0.15">
+  <defs>
+    <style>
+      .frame { fill:#ffffff; stroke:#e2e8f0; stroke-width:1; }
+      text   { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+      .kicker{ fill:#94a3b8; font-size:12px; letter-spacing:.14em; font-weight:600; }
+      .htitle{ fill:#0f172a; font-size:17px; font-weight:700; }
+      .desc  { fill:#475569; font-size:12px; }
+      .mname { fill:#334155; font-size:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+      .mnameb{ fill:#0f172a; font-size:12px; font-weight:700; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+      .val   { fill:#475569; font-size:11px; font-weight:600; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+      .inbar { fill:#ffffff; font-size:10px; font-weight:600; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+      .tick  { fill:#94a3b8; font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+      .grid  { stroke:#eef2f7; stroke-width:1; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="422" rx="16" class="frame"/>
+
+  <text x="32" y="40" class="kicker">HEADLINE RESULTS &#183; SEEDED-BUG CORPUS &#183; 120 HELD-OUT FAILURES</text>
+  <text x="32" y="66" class="htitle">Who caused the failure? — agent-level attribution accuracy</text>
+  <text x="32" y="88" class="desc">Stratified 60/40 split, seed=0. Zero extra runs for every method except the counterfactual (~4.4 replays/run). Reproduce: hindsight eval.</text>
+
+  <!-- grid -->
+  <line x1="445" y1="124" x2="445" y2="380" class="grid"/>
+  <line x1="590" y1="124" x2="590" y2="380" class="grid"/>
+  <line x1="735" y1="124" x2="735" y2="380" class="grid"/>
+  <line x1="880" y1="124" x2="880" y2="380" class="grid"/>
+  <text x="445" y="118" text-anchor="middle" class="tick">0.25</text>
+  <text x="590" y="118" text-anchor="middle" class="tick">0.50</text>
+  <text x="735" y="118" text-anchor="middle" class="tick">0.75</text>
+  <text x="880" y="118" text-anchor="middle" class="tick">1.00</text>
+
+  <!-- rows -->
+  <text x="288" y="145" text-anchor="end" class="mname">heuristic_random</text>
+  <rect x="300" y="132" width="87" height="18" rx="3" fill="#cbd5e1"/>
+  <text x="395" y="145" class="val">~0.15</text>
+
+  <text x="288" y="177" text-anchor="end" class="mname">heuristic_last</text>
+  <rect x="300" y="164" width="96.9" height="18" rx="3" fill="#cbd5e1"/>
+  <text x="405" y="177" class="val">0.167</text>
+
+  <text x="288" y="209" text-anchor="end" class="mname">llm_judge (offline mock)</text>
+  <rect x="300" y="196" width="96.9" height="18" rx="3" fill="#cbd5e1"/>
+  <text x="405" y="209" class="val">0.167</text>
+
+  <text x="288" y="241" text-anchor="end" class="mname">heuristic_first</text>
+  <rect x="300" y="228" width="193.1" height="18" rx="3" fill="#cbd5e1"/>
+  <text x="501" y="241" class="val">0.333</text>
+
+  <text x="288" y="273" text-anchor="end" class="mname">learned_gbm (structural only)</text>
+  <rect x="300" y="260" width="294.6" height="18" rx="3" fill="#a5b4fc"/>
+  <text x="602" y="273" class="val">0.508</text>
+
+  <text x="288" y="305" text-anchor="end" class="mname">learned_logreg (all features)</text>
+  <rect x="300" y="292" width="478.5" height="18" rx="3" fill="#818cf8"/>
+  <text x="786" y="305" class="val">0.825</text>
+
+  <text x="288" y="337" text-anchor="end" class="mnameb">learned_gbm (all features)</text>
+  <rect x="300" y="324" width="570.1" height="18" rx="3" fill="#4f46e5"/>
+  <text x="862" y="337" text-anchor="end" class="inbar">no replay &#183; 1 pass</text>
+  <text x="878" y="337" class="val" font-weight="700">0.983</text>
+
+  <text x="288" y="369" text-anchor="end" class="mnameb">counterfactual (oracle)</text>
+  <rect x="300" y="356" width="580" height="18" rx="3" fill="#059669"/>
+  <text x="872" y="369" text-anchor="end" class="inbar">causal &#183; auto-labeler</text>
+  <text x="888" y="369" class="val" font-weight="700">1.000</text>
+
+  <text x="32" y="404" class="desc" font-style="italic">Adding graph-consistency features (0.508 &#8594; 0.983) is the ablation that shows the learned signal is real, not positional leakage.</text>
+</svg>
