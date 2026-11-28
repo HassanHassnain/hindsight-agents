@@ -57,3 +57,55 @@ deterministic replay, counterfactual fix-injection (`verify_fix`), reports, and 
 If you have no invariant for a step, that step is simply not localizable by the non-oracle
 method (and, if it's an input/source fault, by *any* trace-based method) — which the
 results report honestly.
+
+## Replay your own workflow
+
+Wrap the workflow's provider with `Recorder.wrap` when recording and replaying. Keep
+the inputs needed to execute the same task in the saved run. The runner receives the
+recorded run and a provider that supplies the recorded completions.
+
+```python
+from hindsight import replay
+
+
+def replay_workflow(recorded, provider):
+    # execute() creates its own Recorder, wraps provider, and returns a Run.
+    return execute(recorded.metadata["params"], provider=provider)
+
+
+result = replay(recorded_run, runner=replay_workflow)
+assert result.is_deterministic, result.summary()
+```
+
+For CI, make the runner importable in the test environment and use
+`hindsight replay --run acceptance.jsonl --runner your_package.workflow:replay_workflow --check`.
+Saved traces carry request and response evidence. The workflow code and tool dependencies
+come from the current test environment. Use sandboxed fixtures for tools that make network
+requests or write to external systems. Concurrent workflows need stable recording and
+replay event order for an exact comparison.
+
+### Replay with recorded tools
+
+`@traced_tool(recorder)` records arguments, returned values, and supported exceptions.
+Use `replay(run, runner=runner, recorded_tools=True)` or `--recorded-tools` to consume
+those records without invoking the decorated tool bodies. The replay check verifies
+the ordered model and tool requests. It reports the first missing or changed request
+and the corresponding recorded step when one exists.
+
+```bash
+python -m examples.ledger_replay /tmp/ledger.jsonl
+python -m hindsight.cli replay --run /tmp/ledger.jsonl --check --recorded-tools \
+  --runner examples.ledger_replay:replay_workflow
+```
+
+The recorder accepts synchronous tools and awaited async tools with JSON-native
+arguments and results. Use one active tool call at a time per recorder. For worker
+threads, create the decorated tools inside the replay runner before handing them
+to the workers. The mode rejects logging-only tool spans, unsupported exception
+types, and tools that mutate caller inputs or record nested events.
+
+Keep external actions inside traced tool bodies. Code outside those boundaries,
+including the runner's module import, executes normally. Keep replay
+fixtures private when their prompts, arguments, or outputs contain sensitive data.
+Use standard replay to check current tool implementations in a test environment.
+Use recorded-tool replay to check workflow decisions against captured evidence.

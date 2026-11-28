@@ -15,21 +15,23 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from importlib import import_module
 from typing import List
 
-from .attribution import (
-    ConsistencyAttributor,
-    CounterfactualAttributor,
-    HeuristicAttributor,
-    LearnedAttributor,
-    LLMJudgeAttributor,
-)
 from .corpus import generate
 from .schema import dump_runs, load_runs
 
 
 def _eval_lineup():
     """The standard, reproducible evaluation line-up (incl. the ablation)."""
+    from .attribution import (
+        ConsistencyAttributor,
+        CounterfactualAttributor,
+        HeuristicAttributor,
+        LearnedAttributor,
+        LLMJudgeAttributor,
+    )
+
     return [
         HeuristicAttributor("random"),
         HeuristicAttributor("last"),
@@ -45,12 +47,19 @@ def _eval_lineup():
 
 
 def _load_or_generate(args) -> list:
-    if getattr(args, "corpus", None) and os.path.exists(args.corpus):
-        return load_runs(args.corpus)
+    if getattr(args, "corpus", None):
+        try:
+            runs = load_runs(args.corpus)
+        except OSError as error:
+            raise SystemExit(f"Could not read corpus {args.corpus!r}. {error}") from error
+        if not runs:
+            raise SystemExit(f"No recorded runs in corpus {args.corpus!r}")
+        return runs
     return generate(getattr(args, "n", 300), seed=getattr(args, "seed", 0))
 
 
 def cmd_demo(args) -> None:
+    from .attribution import ConsistencyAttributor, CounterfactualAttributor
     from .replay import replay
 
     runs = generate(max(args.n, 6), seed=args.seed)
@@ -64,8 +73,8 @@ def cmd_demo(args) -> None:
     print(f"  final={run.final_output}  expected={run.expected_output}")
 
     rr = replay(run)
-    print(f"\nDeterministic replay: determinism={rr.determinism:.3f} "
-          f"hits={rr.hits} misses={rr.misses} outcome_match={rr.outcome_match}")
+    print(f"\nReplay reproduced={rr.is_deterministic} model_agreement={rr.determinism:.3f} "
+          f"hits={rr.hits} misses={rr.misses}")
 
     gt = run.ground_truth
     cf = CounterfactualAttributor().attribute(run)
@@ -90,8 +99,8 @@ def cmd_demo(args) -> None:
         os.makedirs(args.out, exist_ok=True)
         path = os.path.join(args.out, f"{run.run_id}.jsonl")
         dump_runs([run], path)
-        from .report import write_report
-        paths = write_report(run, args.out)
+        from .report import write_report_files
+        paths = write_report_files(rep, args.out)
         print(f"\nSaved run -> {path}")
         print(f"Saved failure report -> {paths['markdown']}, {paths['json']}")
 
@@ -125,13 +134,56 @@ def cmd_eval(args) -> None:
         print(f"\nWrote results -> {args.out}/results.json, results.md")
 
 
-def cmd_replay(args) -> None:
-    from .replay import replay
+def cmd_replay(args) -> int:
+    from .replay import replay_check
 
-    run = load_runs(args.run)[0]
-    rr = replay(run)
-    print(f"determinism={rr.determinism:.3f} hits={rr.hits} misses={rr.misses} "
-          f"outcome_match={rr.outcome_match} deterministic={rr.is_deterministic}")
+    runner = None
+    if args.runner:
+        module, _, name = args.runner.partition(":")
+        if not module or not name:
+            raise SystemExit("--runner must be an importable module:function")
+        try:
+            runner = getattr(import_module(module), name)
+        except (ImportError, AttributeError) as error:
+            raise SystemExit(f"Could not load replay runner {args.runner!r}. {error}") from error
+        if not callable(runner):
+            raise SystemExit(f"Replay runner {args.runner!r} must be callable")
+
+    results = []
+    for path in args.run:
+        try:
+            runs = load_runs(path)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise SystemExit(f"Could not read traces from {path!r}. {error}") from error
+        if not runs:
+            raise SystemExit(f"No recorded runs in {path!r}")
+        results.extend({"path": path, "run_id": run.run_id,
+                        **replay_check(run, runner=runner, recorded_tools=args.recorded_tools)}
+                       for run in runs)
+
+    if args.json:
+        print(json.dumps(results, indent=2, ensure_ascii=False))
+    else:
+        for result in results:
+            prefix = result["run_id"]
+            if result.get("error"):
+                print(f"{prefix} replay error: {result['error']}")
+                continue
+            tool_hits = result["recorded_tool_hits"]
+            tool_evidence = f" recorded_tool_hits={tool_hits}" if tool_hits is not None else ""
+            print(f"{prefix} determinism={result['determinism']:.3f} "
+                  f"hits={result['cache_hits']} misses={result['cache_misses']} "
+                  f"outcome_match={result['outcome_match']} "
+                  f"final_output_match={result['final_output_match']} "
+                  f"expected_output_match={result['expected_output_match']} "
+                  f"deterministic={result['deterministic']}{tool_evidence}")
+            for difference in result["event_differences"][:10]:
+                fields = ", ".join(difference["fields"])
+                print(f"  step {difference['recorded_step']} → {difference['replayed_step']}: "
+                      f"{fields}")
+            if len(result["event_differences"]) > 10:
+                print(f"  {len(result['event_differences']) - 10} more differences (see --json)")
+    return int(args.check and any(not result["deterministic"] for result in results))
 
 
 def cmd_attribute(args) -> None:
@@ -150,37 +202,26 @@ def cmd_attribute(args) -> None:
 
 
 def cmd_report(args) -> None:
-    from .report import failure_report, render_markdown, write_report
+    from .report import failure_report, render_markdown, write_report_files
 
     run = load_runs(args.run)[0]
+    report = failure_report(run)
+    print(render_markdown(report))
     if args.out:
-        paths = write_report(run, args.out)
-        print(render_markdown(failure_report(run)))
+        paths = write_report_files(report, args.out)
         print(f"\nWrote report -> {paths['markdown']}, {paths['json']}")
-    else:
-        print(render_markdown(failure_report(run)))
 
 
 def cmd_view(args) -> None:
-    import os
-
+    from .report import failure_report
     from .viewer import write_viewer
 
     run = load_runs(args.run)[0]
-    if run.metadata.get("app") == "tool_agent":
-        import hindsight.toolbench as tb  # registers tool_agent; provides hybrid
-        diag = tb.HybridAttributor().diagnose(run)
-    else:
-        from .attribution import ConsistencyAttributor
-        diag = ConsistencyAttributor().diagnose(run)
-    det = 1.0
-    try:
-        from .replay import replay
-        det = replay(run).determinism
-    except Exception:
-        pass
+    report = failure_report(run)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    print(f"Wrote trace viewer -> {write_viewer(run, diag, args.out, determinism=det)}")
+    path = write_viewer(run, report["root_cause"], args.out, replay=report["replay"],
+                        repair=report.get("repair"))
+    print(f"Wrote trace viewer -> {path}")
 
 
 def cmd_applicable(args) -> None:
@@ -195,21 +236,18 @@ def cmd_applicable(args) -> None:
 
 def cmd_patch(args) -> None:
     """Human-in-the-loop: manually patch one step's output and replay (mode E)."""
-    from .corpus.agents import fault_from_spec, run_app
-    try:
-        import hindsight.toolbench  # noqa: F401  (registers tool_agent if needed)
-    except Exception:
-        pass
+    from .corpus.agents import get_call_id, has_applied_patch, rerun_app
+
     run = load_runs(args.run)[0]
-    app = run.metadata.get("app")
+    if not any(get_call_id(event) == args.step for event in run.events):
+        raise SystemExit(f"No call with ID {args.step!r} in run {run.run_id!r}")
     value = json.loads(args.value)
-    patched = run_app(app, run.metadata.get("params", {}),
-                      fault=fault_from_spec(run.metadata.get("fault_spec")),
-                      overrides={args.step: value}, seed=run.metadata.get("seed", 0))
+    patched = rerun_app(run, overrides={args.step: value})
+    applied = has_applied_patch(patched, args.step, value)
     print(f"original outcome: {run.outcome.value}  (final={run.final_output})")
     print(f"patched  outcome: {patched.outcome.value}  (final={patched.final_output})")
-    print(f"override {args.step} = {value}  ->  "
-          f"{'FIXED' if patched.outcome.value == 'success' else 'still failing'}")
+    fixed = run.failed and patched.outcome.value == "success" and applied
+    print(f"override {args.step} = {value}  applied={applied}  verified_fix={fixed}")
 
 
 def cmd_dashboard(args) -> None:
@@ -256,7 +294,12 @@ def main(argv: List[str] = None) -> None:
     sp.set_defaults(func=cmd_eval)
 
     sp = sub.add_parser("replay", help="replay a recorded run and report determinism")
-    sp.add_argument("--run", required=True)
+    sp.add_argument("--run", required=True, action="append", help="JSONL traces (repeatable)")
+    sp.add_argument("--runner", help="trusted workflow to import as module:function")
+    sp.add_argument("--recorded-tools", action="store_true",
+                    help="use captured tool results and stop on the first mismatched request")
+    sp.add_argument("--check", action="store_true", help="exit 1 if any run fails to reproduce")
+    sp.add_argument("--json", action="store_true", help="emit per-run replay evidence as JSON")
     sp.set_defaults(func=cmd_replay)
 
     sp = sub.add_parser("attribute", help="attribute a single run")
@@ -298,7 +341,9 @@ def main(argv: List[str] = None) -> None:
     sp.set_defaults(func=cmd_train)
 
     args = p.parse_args(argv)
-    args.func(args)
+    status = args.func(args)
+    if status:
+        raise SystemExit(status)
 
 
 if __name__ == "__main__":

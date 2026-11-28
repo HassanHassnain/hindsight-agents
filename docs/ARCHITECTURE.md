@@ -40,13 +40,23 @@ excluded so replay reproduces identical keys.
 `recorder.tool/step/message/log_llm` capture the rest. Instrumentation is
 non-invasive — agent authors write normal code and use the wrapped provider.
 
-Replay rebuilds a `ResponseCache` (`cache_key → recorded output`) and re-executes
-the same program through a `CachedProvider`. Because responses are pinned, the
-replay is deterministic **even if the provider is stochastic** — the cache *is* the
-determinization layer. `ReplayResult.determinism` reports the fraction of model
-calls reproduced exactly (100% on recorded runs). A cache *miss* (a branch newly
-taken after a counterfactual edit) optionally falls back to a live provider so the
-trajectory can re-derive.
+Replay re-executes the built-in app or calls a user-supplied runner with a
+`CachedProvider`. The cache serves recorded responses for each request in occurrence
+order and accepts older traces that only carry a provider cache key. A caller can
+supply a fallback provider when exploring a changed branch. Cache misses still fail
+strict replay checks.
+
+`ReplayResult.determinism` measures model output agreement. A strict pass also
+requires cache hits for every request, matching terminal and expected outputs,
+and matching ordered events with their inputs, outputs, errors, and data-flow
+links. Timestamp and generated ID changes are ignored. Tools execute in the
+runner's environment, so a change in tool behavior appears as replay drift.
+
+Recorded-tool mode adds one ordered cursor over model and tool calls. The model
+cache must produce the next recorded model response. Each decorated tool must
+match the next recorded tool's identity and arguments before it can receive its
+saved result or exception. The check fails if any call is missing, extra, or
+incompatible, including errors swallowed by the workflow. [Integration contract](ADAPTERS.md#replay-with-recorded-tools)
 
 ## Corpus (`hindsight/corpus/`)
 

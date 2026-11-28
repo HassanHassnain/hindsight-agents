@@ -18,6 +18,7 @@ import os
 from hindsight.adapters.langgraph import GraphTrace   # generic structured recorder (not LangGraph-specific)
 from hindsight.corpus.agents import parse_json
 from hindsight.otel import otel_to_run, run_to_otel
+from hindsight.replay.engine import compare_runs
 from hindsight.report import render_markdown, failure_report
 from hindsight.schema import Outcome
 from hindsight.viewer import write_viewer
@@ -89,13 +90,12 @@ print("6) export report + viewer")
 diag = {"culprit_agent": ev.agent, "decisive_step_index": ev.step_index,
         "decisive_event_id": ev.id, "reason": reason, "observed_output": ev.output,
         "suggested_fix": fix, "fix_flips_outcome": fixed.outcome == Outcome.SUCCESS}
-write_viewer(imported, diag, f"{OUT}/crew_viewer.html")
+comparison = compare_runs(imported, crew_run(inject=True))
+write_viewer(imported, diag, f"{OUT}/crew_viewer.html", replay=comparison.summary())
 imported.ground_truth = None
 rep = failure_report(imported)
-rep["replay"] = {"determinism": 1.0, "outcome_reproduced": True,
-                 "model_calls": len(imported.events), "cache_hits": len(imported.events)}
-rep["root_cause"].update(culprit_agent=ev.agent, reason=reason, suggested_fix=fix,
-                         fix_flips_outcome=diag["fix_flips_outcome"])
+rep["replay"] = comparison.summary()
+rep["root_cause"].update(diag)
 with open(f"{OUT}/crew.report.md", "w") as f:
     f.write(render_markdown(rep))
 print(f"   wrote {OUT}/crew_viewer.html, {OUT}/crew.report.md")

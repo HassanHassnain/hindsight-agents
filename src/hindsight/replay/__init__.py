@@ -1,6 +1,10 @@
 """Replay API."""
 
 from .cache import CachedProvider, ResponseCache
-from .engine import ReplayResult, replay
+from .boundary import ReplayBoundaryError
+from .engine import ReplayDifference, ReplayResult, ReplayRunner, replay, replay_check
 
-__all__ = ["CachedProvider", "ResponseCache", "ReplayResult", "replay"]
+__all__ = [
+    "CachedProvider", "ResponseCache", "ReplayDifference", "ReplayResult", "ReplayRunner",
+    "ReplayBoundaryError", "replay", "replay_check",
+]

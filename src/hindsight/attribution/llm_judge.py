@@ -3,8 +3,7 @@
 Implements the three prompting strategies studied by Who&When and "Seeing the
 Whole Elephant": *all-at-once*, *step-by-step*, and *binary-search*. With a real
 backend (``--provider local`` on your GPUs, or anthropic/openai) these run for
-real and reproduce paper-style accuracy (best published: ~53.5% agent-level /
-~14.2% step-level).
+real. See the benchmark reports for measured accuracy and protocol details.
 
 With the default offline mock model there is no real reasoning, so the judge falls
 back to the well-documented *recency bias* of LLM judges (blame the last

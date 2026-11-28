@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import html
 import json
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from .schema import Run
 
@@ -48,16 +48,47 @@ def _short(x: Any, n: int = 140) -> str:
     return s if len(s) <= n else s[:n] + "…"
 
 
-def build_trace_viewer(run: Run, diagnosis: Dict[str, Any], *, determinism: float = 1.0) -> str:
+def build_trace_viewer(
+    run: Run,
+    diagnosis: Dict[str, Any],
+    *,
+    determinism: Optional[float] = None,
+    replay: Optional[Dict[str, Any]] = None,
+    repair: Optional[Dict[str, Any]] = None,
+) -> str:
     e = html.escape
     culprit_id = diagnosis.get("decisive_event_id")
     oc = run.outcome.value
-    oc_badge = f'<span class="badge {"bad" if oc=="failure" else "ok"}">{e(oc)}</span>'
+    outcome_style = "ok" if oc == "success" else "bad" if run.failed else "info"
+    oc_badge = f'<span class="badge {outcome_style}">{e(oc)}</span>'
+    if replay is not None:
+        if replay.get("error"):
+            replay_label = "Replay unavailable"
+        else:
+            replay_label = "Trace reproduced" if replay["deterministic"] else "Replay diverged"
+    elif determinism is not None:
+        replay_label = f"Replay agreement {determinism:.3f}"
+    else:
+        replay_label = "Replay unchecked"
     flips = diagnosis.get("fix_flips_outcome")
-    fix_badge = ('<span class="badge ok">fix verified ✓ outcome flips to success</span>'
-                 if flips else '<span class="badge info">fix proposed (not replay-verified)</span>'
-                 if diagnosis.get("suggested_fix") is not None
-                 else '<span class="badge bad">no fix (source-level fault — needs oracle)</span>')
+    if repair is not None and repair["verified"]:
+        count = len(repair["attempts"])
+        unit = "patch attempt" if count == 1 else "patch attempts"
+        fix_badge = f'<span class="badge ok">Repair verified in {count} {unit}</span>'
+    elif flips:
+        fix_badge = '<span class="badge ok">Fix verified</span>'
+    elif diagnosis.get("suggested_fix") is not None:
+        fix_badge = '<span class="badge info">Fix proposed</span>'
+    else:
+        fix_badge = '<span class="badge info">No patch proposed</span>'
+    repair_steps = ""
+    if repair is not None and repair["attempts"]:
+        items = "".join(
+            f'<li><code>{e(item["call_id"])}</code> → '
+            f'<code>{e(_short(item["replacement"]))}</code> ({e(item["outcome"])})</li>'
+            for item in repair["attempts"]
+        )
+        repair_steps = f'<ol class="kv">{items}</ol>'
 
     steps = []
     for ev in run.ordered():
@@ -77,7 +108,7 @@ def build_trace_viewer(run: Run, diagnosis: Dict[str, Any], *, determinism: floa
     body = f"""<div class="tr">
   <h1>Hindsight — failure debugger</h1>
   <div class="sub">run <code>{e(run.run_id)}</code> · {oc_badge}
-    · <span class="badge info">replay determinism {determinism:.3f}</span></div>
+    · <span class="badge info">{e(replay_label)}</span></div>
   <div class="card"><div class="kv"><b>Task:</b> {e(run.task)}</div>
     <div class="kv"><b>Final:</b> <span class="mono">{e(_short(run.final_output))}</span>
     &nbsp; <b>Expected:</b> <span class="mono">{e(_short(run.expected_output))}</span></div></div>
@@ -89,7 +120,7 @@ def build_trace_viewer(run: Run, diagnosis: Dict[str, Any], *, determinism: floa
           @ step {e(str(diagnosis.get('decisive_step_index')))}</div>
         <div class="why">{e(str(diagnosis.get('reason') or 'n/a'))}</div></div>
       <div class="card"><h2>Proposed patch & verification</h2>{diff}
-        <div style="margin-top:10px">{fix_badge}</div></div>
+        <div style="margin-top:10px">{fix_badge}</div>{repair_steps}</div>
     </div>
   </div>
   <div class="foot">Exported alongside <code>{e(run.run_id)}.report.json</code> /
@@ -99,7 +130,16 @@ def build_trace_viewer(run: Run, diagnosis: Dict[str, Any], *, determinism: floa
            f"<style>{_CSS}</style></head><body>{body}</body></html>"
 
 
-def write_viewer(run: Run, diagnosis: Dict[str, Any], out_path: str, determinism: float = 1.0) -> str:
+def write_viewer(
+    run: Run,
+    diagnosis: Dict[str, Any],
+    out_path: str,
+    determinism: Optional[float] = None,
+    *,
+    replay: Optional[Dict[str, Any]] = None,
+    repair: Optional[Dict[str, Any]] = None,
+) -> str:
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write(build_trace_viewer(run, diagnosis, determinism=determinism))
+        f.write(build_trace_viewer(run, diagnosis, determinism=determinism,
+                                   replay=replay, repair=repair))
     return out_path

@@ -14,32 +14,40 @@ developer can act on:
 from __future__ import annotations
 
 import json
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from .attribution.nonoracle import ConsistencyAttributor, verify_fix
 from .corpus.agents import get_call_id
-from .replay import replay
-from .schema import Run
+from .replay import replay_check
+from .schema import Outcome, Run
 
 
 def failure_report(run: Run, verify: bool = True) -> Dict[str, Any]:
-    diag = ConsistencyAttributor().diagnose(run)
-
-    # deterministic replay
-    rep: Dict[str, Any] = {}
-    try:
-        rr = replay(run)
-        rep = {"determinism": round(rr.determinism, 4), "outcome_reproduced": rr.outcome_match,
-               "model_calls": rr.n_llm_calls, "cache_hits": rr.hits}
-    except Exception as e:  # pragma: no cover - replay needs app metadata
-        rep = {"error": str(e)}
-
-    # counterfactual verification of the suggested fix
+    method = "non-oracle consistency + counterfactual verification"
+    repair = None
     verified = None
-    if verify and diag.get("suggested_fix") is not None and diag.get("decisive_event_id"):
-        ev = next((e for e in run.ordered() if e.id == diag["decisive_event_id"]), None)
-        if ev is not None:
-            verified = verify_fix(run, get_call_id(ev), diag["suggested_fix"])
+    if run.metadata.get("app") == "tool_agent":
+        from .toolbench import HybridAttributor
+        from .toolbench.repair import repair_tool_run
+
+        method = "consistency + tool verification"
+        diag = HybridAttributor(verify=False).diagnose(run)
+        if verify:
+            result = repair_tool_run(run)
+            repair = result.summary()
+            if result.attempts and result.attempts[0].step_index == diag.get("decisive_step_index"):
+                first = result.attempts[0]
+                verified = first.outcome == Outcome.SUCCESS.value and first.applied
+    else:
+        diag = ConsistencyAttributor().diagnose(run)
+        if verify and diag.get("suggested_fix") is not None and diag.get("decisive_event_id"):
+            event = run.event_by_id(diag["decisive_event_id"])
+            if event is not None:
+                verified = verify_fix(run, get_call_id(event), diag["suggested_fix"])
+
+    rep = replay_check(run)
+    if "outcome_match" in rep:
+        rep["outcome_reproduced"] = rep["outcome_match"]
 
     report = {
         "run_id": run.run_id,
@@ -49,8 +57,9 @@ def failure_report(run: Run, verify: bool = True) -> Dict[str, Any]:
         "expected_output": run.expected_output,
         "replay": rep,
         "root_cause": {
-            "method": "non-oracle consistency + counterfactual verification",
+            "method": method,
             "culprit_agent": diag.get("culprit_agent"),
+            "decisive_event_id": diag.get("decisive_event_id"),
             "decisive_step_index": diag.get("decisive_step_index"),
             "reason": diag.get("reason"),
             "observed_output": diag.get("observed_output"),
@@ -63,6 +72,8 @@ def failure_report(run: Run, verify: bool = True) -> Dict[str, Any]:
             for ev in run.ordered()
         ],
     }
+    if repair is not None:
+        report["repair"] = repair
     if run.ground_truth is not None:
         gt = run.ground_truth
         report["ground_truth"] = {
@@ -83,17 +94,48 @@ def render_markdown(report: Dict[str, Any]) -> str:
         f"**Outcome:** `{report['outcome']}`  (final={report['final_output']}, "
         f"expected={report['expected_output']})",
         "",
-        "## Deterministic replay",
-        f"- determinism: **{rep.get('determinism', 'n/a')}** "
-        f"({rep.get('model_calls', '?')} model calls, {rep.get('cache_hits', '?')} cache hits)",
-        f"- outcome reproduced: **{rep.get('outcome_reproduced', 'n/a')}**",
-        "",
-        "## Root cause (non-oracle)",
+        "## Replay",
+    ]
+    if "error" in rep:
+        lines.append(f"- Replay could not complete. {rep['error']}")
+    else:
+        calls = f"{rep.get('model_calls', '?')} recorded calls"
+        if rep.get("cache_hits") is not None:
+            calls += f", {rep['cache_hits']} cache hits"
+        if rep.get("cache_misses") is not None:
+            calls += f", {rep['cache_misses']} misses"
+        outcome_match = rep.get("outcome_match", rep.get("outcome_reproduced", "n/a"))
+        lines += [
+            f"- Full trace reproduced **{rep.get('deterministic', 'n/a')}**",
+            f"- Model output agreement **{rep.get('determinism', 'n/a')}** ({calls})",
+            f"- Outcome reproduced **{outcome_match}**",
+            f"- Final output reproduced **{rep.get('final_output_match', 'n/a')}**",
+        ]
+        if rep.get("expected_output_match") is False:
+            lines.append("- The expected output changed.")
+        for diff in rep.get("event_differences", [])[:10]:
+            fields = ", ".join(diff["fields"])
+            lines.append(f"- Recorded step {diff['recorded_step']}, "
+                         f"replayed step {diff['replayed_step']} ({fields})")
+    lines += [
+        "", "## Root cause (non-oracle)",
         f"- **culprit agent:** `{rc['culprit_agent']}`  (step {rc['decisive_step_index']})",
         f"- **why:** {rc['reason']}",
         f"- **observed output:** `{rc['observed_output']}`",
         f"- **suggested fix:** `{rc['suggested_fix']}`",
-        f"- **fix verified by counterfactual replay:** **{rc['fix_flips_outcome']}**",
+        f"- First proposed patch flipped the outcome on its own **{rc['fix_flips_outcome']}**",
+    ]
+    repair = report.get("repair")
+    if repair:
+        lines += ["", "## Iterative repair", f"**{repair['status'].replace('_', ' ')}**"]
+        if repair.get("error"):
+            lines.append(repair["error"])
+        for attempt in repair["attempts"]:
+            lines.append(f"- `{attempt['call_id']}` → `{attempt['replacement']}` "
+                         f"(replay outcome `{attempt['outcome']}`)")
+            if attempt.get("error"):
+                lines.append(f"  {attempt['error']}")
+    lines += [
         "",
         "## Trace",
         "| step | agent | role | output |",
@@ -113,11 +155,19 @@ def render_markdown(report: Dict[str, Any]) -> str:
 
 
 def write_report(run: Run, out_dir: str, verify: bool = True) -> Dict[str, str]:
+    return write_report_files(failure_report(run, verify=verify), out_dir)
+
+
+def write_report_files(
+    report: Dict[str, Any], out_dir: str, *, stem: Optional[str] = None,
+) -> Dict[str, str]:
     import os
+    stem = report["run_id"] if stem is None else stem
+    if stem in {"", ".", ".."} or os.path.basename(stem) != stem:
+        raise ValueError("Report filename must be a single path component")
     os.makedirs(out_dir, exist_ok=True)
-    report = failure_report(run, verify=verify)
-    jpath = os.path.join(out_dir, f"{run.run_id}.report.json")
-    mpath = os.path.join(out_dir, f"{run.run_id}.report.md")
+    jpath = os.path.join(out_dir, f"{stem}.report.json")
+    mpath = os.path.join(out_dir, f"{stem}.report.md")
     with open(jpath, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, default=str)
     with open(mpath, "w", encoding="utf-8") as f:

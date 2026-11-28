@@ -16,18 +16,18 @@
 </p>
 
 Multi-agent LLM systems fail opaquely: an answer is wrong, but *which* agent, at
-*which* step, caused it? Manual log archaeology doesn't scale, and the best
-published automatic methods still only reach ~**53.5%** agent-level and ~**14.2%**
-step-level accuracy on the Who&When benchmark - so there is real headroom.
+*which* step, caused it? The original Who&When study reported best results of
+about **53.5%** agent accuracy and **14.2%** exact-step accuracy. Later work has
+raised that bar. [Current comparison](analysis/RESULTS.md#part-ix--recorded-tool-replay-and-external-comparison)
 
 Hindsight is a framework-agnostic **observability + debugging suite** that closes
 the loop:
 
 1. **Record** every LLM call, tool I/O, and agent step into a structured trace
    (OpenTelemetry-inspired schema).
-2. **Replay** any run deterministically - a response cache pins every model
-   output, giving bit-for-bit reproduction even when the underlying provider is
-   stochastic (**100% replay determinism** in our tests).
+2. **Replay** an executable workflow with its recorded model responses in occurrence
+   order. Compare the resulting tool calls, data flow, final output, and outcome against
+   the saved trace. Use the replay check in CI to catch drift.
 3. **Attribute** the failure three ways: an **oracle counterfactual search**
    (the upper bound / auto-labeler), **learned** models (GBM/GNN, and a QLoRA
    fine-tuned LM tracer), and - the practical workflow - a **non-oracle
@@ -79,6 +79,7 @@ pip install -e .            # core only; CPU-only, no API keys, no GPU
 hindsight demo              # record -> replay -> attribute -> suggest+verify a fix
 hindsight corpus --n 300    # generate the labeled seeded-bug corpus
 hindsight eval --n 300      # compare all attributors -> results table
+hindsight replay --run data/corpus/corpus.jsonl --check  # fail CI on trace drift
 hindsight report --run R.jsonl            # reproducible JSON+Markdown failure report
 hindsight view --run R.jsonl --out v.html # self-contained HTML trace viewer (before/after fix)
 hindsight patch --run R.jsonl --step calc:0 --value 187.0   # human-in-the-loop fix + replay
@@ -108,6 +109,26 @@ print(learned.attribute(runs[0]).predicted_agent)    # one-pass prediction, no r
 
 `./demo.sh` runs a 60-second tour of all five workflows (non-oracle debug, case
 studies, LangGraph, OTel import, applicability detector) - all offline.
+
+### Replay regression checks
+
+`hindsight replay --check` checks every trace in each supplied JSONL file. It exits
+with status 1 on divergence or a failed re-execution. Add `--json` for per-run evidence,
+including cache misses and the fields that differ at each step. To replay your own
+workflow, pass `--runner your_package.workflow:replay_workflow` or call
+`replay(recorded_run, runner=replay_workflow)` in Python. [Runner contract](docs/ADAPTERS.md#replay-your-own-workflow)
+
+Add `--recorded-tools` when your workflow uses `@traced_tool` to capture tool calls.
+Hindsight serves saved results and supported exceptions in model and tool order.
+It stops at the first changed request. In a SQLite-backed workflow benchmark,
+**300/300** runs replayed with the database unavailable. With it available, replay
+caused **zero** writes across the same 300 runs. [Run the example](docs/ADAPTERS.md#replay-with-recorded-tools)
+
+For the offline multi-tool workflow, `hindsight report --run …` includes the sequence
+of attempted repairs and their outcomes. The iterative repair resolved **300/300**
+two-detectable-fault runs across two seeds, up from **0/300** with a single patch.
+All **500** runs involving corrupted source data stayed unresolved.
+[Evaluation and reproduction](analysis/RESULTS.md#part-viii--trace-fidelity-and-iterative-repair)
 
 ---
 
@@ -151,7 +172,7 @@ Three things to read off this table:
 baselines fall back to the documented recency bias of judges. Run for real with a
 local open model (`python -m hindsight.training.eval_llm_judge`, no API cost on your
 own GPUs): **real Qwen2.5-7B judge = 0.589 agent / 0.577 step in-distribution**
-(matching the ~0.535 Who&When ceiling) and **0.406 on the unseen-agent split** - a
+(near the original Who&When study's 0.535 result) and **0.406 on the unseen-agent split** - a
 legitimate baseline, still far below the non-oracle consistency method (0.972 there).
 See [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
@@ -240,8 +261,9 @@ Hindsight loads the **public Who&When** failure-attribution dataset
 (`hindsight.eval.whoandwhen`) and runs the *fair* modes on it. Honest finding: on logged
 NL conversations there is **no replayable tool or checkable invariant**, so consistency /
 tool-verified / counterfactual **cannot run** - Hindsight reduces to the LLM-judge
-baseline there (a local 7B judge gets 0.238 agent-acc, below "blame first step" 0.492;
-the ~0.535 ceiling needs frontier models). **What this establishes:** Hindsight's
+baseline there (a local 7B judge gets 0.238 agent-acc, below "blame first step" 0.492).
+The [full-corpus evaluation](analysis/RESULTS.md#public-attribution-calibration)
+compares our local judges with newer published results. Hindsight's
 distinctive value is real **where agents call deterministic tools or declare step
 invariants**, and it degrades gracefully (to the standard baselines + its record/replay/
 report infra) on arbitrary traces. Full analysis: [analysis/RESULTS.md](analysis/RESULTS.md)
@@ -262,9 +284,9 @@ counterfactual / verified-fix (need replayable tools or checkable invariants).
 | **TraceElephant / swe-agent** (public) | 44 | 0.795ʰ / 0.611ᵍ | 0.11 | 1.00ᵍ | ✅ full Docker run¹ |
 | **TraceElephant / all** (public) | 220 | 0.557ᵍ | 0.08 | 0.98ᵍ | ⚠️ only SWE-agent replayable¹ |
 
-ʰ heuristic-first · ᵍ learned GBM (60/40) · ʲ real local 7B LLM-judge. Published Who&When
-ceiling (frontier model) ≈ 0.535 / 0.142. (top-3 agent is near-trivial when traces have
-≤3 agents - read top-1.) ¹ SWE-bench has a test-suite invariant + reproducible repo. The
+ʰ heuristic-first · ᵍ learned GBM (60/40) · ʲ real local 7B LLM-judge.
+Top-3 agent is near-trivial when traces have three or fewer agents.
+¹ SWE-bench has a test-suite invariant + reproducible repo. The
 raw-action harness emits 44 SWE-bench prediction records (40 non-empty patches). The official
 Docker evaluator submitted all 44, completed the 40 non-empty patches, counted 4 empty
 patches, and reported **0 resolved / 40 unresolved / 0 errors** in

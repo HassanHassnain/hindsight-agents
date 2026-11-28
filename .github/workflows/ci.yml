@@ -27,4 +27,8 @@ jobs:
       - name: Smoke (record -> replay -> attribute -> report, all offline)
         run: |
           hindsight demo
+          hindsight corpus --n 12 --out data/ci/replay.jsonl
+          hindsight replay --run data/ci/replay.jsonl --check
+          python -m examples.ledger_replay data/ci/ledger.jsonl
+          python -m hindsight.cli replay --run data/ci/ledger.jsonl --recorded-tools --check --runner examples.ledger_replay:replay_workflow
           hindsight eval --n 120

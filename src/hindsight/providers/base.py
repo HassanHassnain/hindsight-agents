@@ -19,6 +19,10 @@ from typing import Any, Dict, List, Optional
 _VOLATILE_TAG_KEYS = {"consumes"}
 
 
+def stable_tags(tags: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    return {key: value for key, value in (tags or {}).items() if key not in _VOLATILE_TAG_KEYS}
+
+
 @dataclass
 class LLMResponse:
     """A single model completion plus bookkeeping for tracing and replay."""
@@ -42,6 +46,8 @@ def compute_cache_key(
     seed: Optional[int],
     stop: Optional[List[str]],
     tags: Optional[Dict[str, Any]],
+    max_tokens: Optional[int] = None,
+    options: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Stable key identifying a request. Equal requests -> equal key.
 
@@ -52,22 +58,21 @@ def compute_cache_key(
     ``consumes`` — the ids of upstream events, which are regenerated every run) is
     excluded so that an identical request reproduces an identical key on replay.
     """
-    stable_tags = {k: v for k, v in (tags or {}).items() if k not in _VOLATILE_TAG_KEYS}
-    payload = json.dumps(
-        {
-            "model": model,
-            "prompt": prompt,
-            "system": system,
-            # Greedy (temp 0) requests are deterministic regardless of seed; for
-            # sampled requests the seed is part of the identity.
-            "temperature": round(float(temperature), 4),
-            "seed": seed if temperature > 0 else None,
-            "stop": stop,
-            "tags": stable_tags,
-        },
-        sort_keys=True,
-        default=str,
-    )
+    request = {
+        "model": model,
+        "prompt": prompt,
+        "system": system,
+        "temperature": round(float(temperature), 4),
+        "seed": seed if temperature > 0 else None,
+        "stop": stop,
+        "tags": stable_tags(tags),
+    }
+    # Keep the original provider keys readable. The recorder supplies max_tokens
+    # to fingerprint the complete request independently of the backend.
+    if max_tokens is not None:
+        request.update(temperature=float(temperature), seed=seed,
+                       max_tokens=max_tokens, options=options or {})
+    payload = json.dumps(request, sort_keys=True, default=str)
     return "llm_" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 

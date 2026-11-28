@@ -564,3 +564,119 @@ Key findings:
   selected Sphinx/Pytest patches are apply-clean but were not completed before the interrupted
   long-tail run. See
   `reports/swebench_forensics/synthesized_repair_loop/SYNTHESIZED_REPAIR_RESULTS.md`.
+
+---
+
+# Part VIII — trace fidelity and iterative repair
+
+Run `python analysis/replay_repair_eval.py` in the installed environment. The
+evaluation generates 800 traces per seed (0 and 73), serializes them to the saved
+trace format, and checks replay and repair on the same samples.
+
+| Tool-agent fault family | Runs | Single-patch baseline | Iterative verified | Patch attempts per run |
+|---|---:|---:|---:|---:|
+| Single detectable fault | 800 | 800 | 800 | 1 |
+| Two detectable faults | 300 | 0 | 300 | 2 |
+| Corrupted source | 300 | 0 | 0 | 0 |
+| Detectable fault plus corrupted source | 200 | 0 | 0 | 1 |
+
+The repair loop derives a patch from an observed invariant violation and checks the
+next violation on the updated execution. Verification requires a matching unmodified
+baseline, a successful patched run, evidence that the patches took effect, and no
+remaining detected violations. The counts reflect the simulated tool-agent workflow
+and its deterministic checks. Each patch-attempt count excludes the baseline rerun.
+
+Strict replay reproduced **1,600/1,600** saved traces. On the same traces, it
+detected **1,600/1,600** tool-output changes and **1,600/1,600** final-output changes
+in separate perturbation checks. The previous model-output and outcome comparison
+accepted all 3,200 altered traces as deterministic. The new comparison also passed
+on **5,800/5,800** existing local JSONL records from the legacy 5k research and 800-run
+tool-agent corpora.
+
+On the local Python 3.12 run, the higher of the two seeds' p95 times was **0.179 ms**
+per strict replay and **0.333 ms** per iterative repair. These timings cover the
+offline in-process benchmark after loading each trace.
+
+---
+
+# Part IX — recorded-tool replay and external comparison
+
+## What changed from the original checkout
+
+| Capability and measured workload | Original `1bb3a61` | V1 · Strict Trace Replay | V2 · Recorded Tool Replay |
+|---|---:|---:|---:|
+| Detect tool-output and final-output changes on seeded traces | 0/3,200 | 3,200/3,200 | 3,200/3,200 |
+| Verify a repair on the detectable two-fault suite | 0/300 with a single patch | 300/300 | 300/300 |
+| Reproduce custom SQLite-backed workflows with the database unavailable | Custom runners unsupported | 0/300 | **300/300** |
+| Repeat committed writes when replaying 300 workflows against the available database | Custom runners unsupported | 300 | **0** |
+| Stop at the first changed model or tool request in the injected cases | No ordered I/O check | No ordered I/O check | **1,050/1,050**, zero writes |
+
+`python -m analysis.recorded_tool_eval` generates the SQLite workflow traces and
+compares live-tool V1 behavior against V2 on the same recordings. Each successful
+original execution commits one real SQLite row. The 300 recordings have 1,000
+tool calls, including 100 retries after a recorded timeout. In the unavailable
+backend condition the replay runner points at a missing database. V2 checks the
+complete trace while serving recorded model and tool evidence. The 1,050 negative
+cases cover changed tool arguments, an extra tool call, an unexpected model
+request, and a skipped tool. Each reports the expected boundary error.
+
+In the local paired run with the database available, p95 elapsed replay time was
+**0.830 ms** with live tools and **0.097 ms** with recorded tools. These times cover
+the same small SQLite workload within one process. The offline example and the
+model-only V1 check both run in CI. [Recorded-tool runner contract](../docs/ADAPTERS.md#replay-with-recorded-tools)
+
+## Replay peer comparison
+
+Temporal reuses completed Activity results from workflow history and checks the
+workflow's commands against that history. It is a deployed reference for replay
+without repeat effects. Hindsight applies the recorded-result pattern to decorated
+Python agent tools and exposes the first differing model or tool request in a
+portable JSONL regression check. Temporal permits changes to Activity arguments
+when the command sequence stays compatible. Hindsight's exact-argument check
+detected all 150 changed tool-argument cases. [Temporal workflow replay](https://docs.temporal.io/workflows) · [Temporal Activity argument rules](https://docs.temporal.io/workflow-definition#changing-activity-arguments-and-options)
+
+LangGraph checkpoint time travel resumes from a point in the graph and re-executes
+the following nodes. That supports new outcomes and state forks. Hindsight's
+recorded-tool check holds external evidence fixed and tests what changed in the
+workflow code. This is a comparison of documented semantics. The SQLite latency
+numbers above measure Hindsight modes only. [LangGraph time travel](https://docs.langchain.com/oss/python/langgraph/use-time-travel)
+
+## Public attribution calibration
+
+Both local judges saw all **184** official Who&When cases at revision
+`1bcbbd96ba563400cededae6189833b8ea59dcae`. They received the question and reference
+answer, and used the same greedy decoder and model snapshot within each pair.
+The original V1 prompt uses short excerpts and a character cap. The experimental
+V2 prompt allocates excerpts across all numbered turns, preserves speaker identity,
+and asks the judge to trace the wrong result back to its earliest consequential
+decision. The gold agent and step were used only for scoring.
+[Who&When dataset at the pinned revision](https://github.com/ag2ai/Agents_Failure_Attribution/tree/1bcbbd96ba563400cededae6189833b8ea59dcae)
+
+| Method | Backbone | Agent accuracy | Exact step | Joint exact |
+|---|---|---:|---:|---:|
+| Hindsight V1 prompt, reference answer supplied | Qwen2.5-Coder 1.5B, 4-bit | 79/184 (42.9%) | 18/184 (9.8%) | 7/184 (3.8%) |
+| Hindsight V2 evidence prompt | Same 1.5B snapshot | 86/184 (46.7%) | 21/184 (11.4%) | 13/184 (7.1%) |
+| AgentDebugX DeepDebug, published | Qwen3.5-9B | 56.0% | 28.8% | 28.8% |
+| DeFA, published | GLM-5.2 | 72.3% | 52.7% | — |
+
+The 1.5B prompt experiment gained 15 exact-step matches and lost 12, with an
+exact paired-test p-value of **0.70**. Three more exact matches provide weak
+evidence of a repeatable improvement. [Per-case predictions and paired counts](../reports/whoandwhen_v2_evaluation.json)
+
+The published systems use different backbones and analysis pipelines, so the table
+shows the size of the gap on the same corpus. It does not isolate the effect of
+the attribution algorithm. The SQLite results establish workload-specific replay
+fidelity and side-effect avoidance. Who&When scores measure attribution accuracy.
+[AgentDebugX Table 2](https://arxiv.org/html/2607.18754v1#S4.T2) · [DeFA Table 1](https://arxiv.org/html/2610.01256v1#S4.T1)
+
+The cached 14B model exhausted Metal memory at batch size 4. A smaller-batch
+retry completed 14 paired cases before it was stopped due to throughput and
+memory pressure. The table uses only completed full-corpus evaluations.
+
+Run the local public benchmark with the pinned dataset checkout and a local
+MLX model snapshot.
+
+```bash
+python -m analysis.whoandwhen_frontier_eval /path/to/WhoAndWhen/Who\&When \
+  --model /path/to/model/snapshot --predictions /tmp/whoandwhen-predictions.jsonl
+```

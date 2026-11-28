@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
 from .adapters.langgraph import GraphTrace
+from .replay.engine import compare_runs
 from .schema import Outcome, Run
 
 
@@ -231,9 +232,7 @@ SUITE: List[CaseStudy] = [
 def run_case(cs: CaseStudy) -> Dict[str, Any]:
     """Run the full loop for one case study and return a summary dict."""
     faulty = cs.build(inject=True)
-    replay = cs.build(inject=True)
-    determinism = 1.0 if [e.output for e in faulty.ordered()] == \
-        [e.output for e in replay.ordered()] else 0.0
+    comparison = compare_runs(faulty, cs.build(inject=True))
     viols = cs.invariants(faulty)
     top = viols[0] if viols else None
     verified = False
@@ -242,7 +241,8 @@ def run_case(cs: CaseStudy) -> Dict[str, Any]:
         verified = fixed.outcome == Outcome.SUCCESS
     return {
         "name": cs.name, "domain": cs.task, "outcome": faulty.outcome.value,
-        "determinism": determinism,
+        "determinism": float(comparison.trace_match),
+        "replay": comparison.summary(),
         "predicted_call_id": top.call_id if top else None,
         "predicted_agent": top.agent if top else None,
         "true_call_id": cs.true_call_id, "true_agent": cs.true_agent,

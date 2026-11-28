@@ -5,8 +5,8 @@ debugged here without a bespoke adapter: export a recorded :class:`Run` to OTLP-
 JSON spans, or import spans (from LangSmith/Arize/Phoenix/OTel collectors, etc.) into a
 ``Run`` that the attribution / replay-attribution / viewer stack consumes.
 
-This is a pragmatic JSON mapping (one trace per run; one span per event) — not a protobuf
-client — so it has zero extra dependencies and round-trips losslessly for our schema.
+The JSON mapping uses one trace per run and one span per event. Hindsight exports
+the fields needed to compare a trace and replay recorded model requests.
 """
 
 from __future__ import annotations
@@ -14,7 +14,10 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List
 
-from .schema import Event, EventType, Run
+from .replay.boundary import TOOL_CAPTURE
+from .schema import Event, EventType, Outcome, Run
+
+_MODEL_FIELDS = ("request_key", "model", "finish_reason", "prompt_tokens", "completion_tokens")
 
 
 def _attr(d: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -36,6 +39,16 @@ def _attr_get(attrs: List[Dict[str, Any]], key: str, default=None):
             val = a.get("value", {})
             return val.get("stringValue", val.get("doubleValue", val.get("boolValue", default)))
     return default
+
+
+def _json_attr(attrs: List[Dict[str, Any]], key: str, default=None):
+    value = _attr_get(attrs, f"hindsight.{key}", default)
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return value
+    return value
 
 
 def run_to_otel(run: Run) -> Dict[str, Any]:
@@ -60,17 +73,29 @@ def run_to_otel(run: Run) -> Dict[str, Any]:
                 "hindsight.output": json.dumps(ev.output, default=str),
                 "hindsight.inputs": json.dumps(ev.inputs, default=str),
                 "hindsight.consumes": json.dumps(ev.consumes),
+                "hindsight.error": json.dumps(ev.error),
+                "hindsight.cache_key": json.dumps(ev.cache_key),
+                "hindsight.model_response": json.dumps({
+                    field: ev.metadata[field] for field in _MODEL_FIELDS if field in ev.metadata
+                }),
+                **({"hindsight.tool_replay": json.dumps(ev.metadata[TOOL_CAPTURE])}
+                   if TOOL_CAPTURE in ev.metadata else {}),
                 "hindsight.step_index": ev.step_index,
             }),
         })
+    resource_attributes = {
+        "service.name": "hindsight",
+        "hindsight.task": run.task,
+        "hindsight.outcome": run.outcome.value,
+        "hindsight.app": run.metadata.get("app", ""),
+        "hindsight.final_output": json.dumps(run.final_output, default=str),
+        "hindsight.expected_output": json.dumps(run.expected_output, default=str),
+        "hindsight.params": run.metadata.get("params", {}),
+        "hindsight.seed": json.dumps(run.metadata.get("seed", 0)),
+        "hindsight.fault_spec": run.metadata.get("fault_spec"),
+    }
     return {"resourceSpans": [{
-        "resource": {"attributes": _attr({"service.name": "hindsight",
-                                          "hindsight.task": run.task,
-                                          "hindsight.outcome": run.outcome.value,
-                                          "hindsight.app": run.metadata.get("app", ""),
-                                          "hindsight.final_output": run.final_output,
-                                          "hindsight.expected_output": run.expected_output,
-                                          "hindsight.params": run.metadata.get("params", {})})},
+        "resource": {"attributes": _attr(resource_attributes)},
         "scopeSpans": [{"scope": {"name": "hindsight"}, "spans": spans}]}]}
 
 
@@ -81,20 +106,16 @@ def otel_to_run(doc: Dict[str, Any]) -> Run:
     spans = rs["scopeSpans"][0]["spans"]
     trace_id = spans[0]["traceId"] if spans else "imported"
     run = Run.create(task=_attr_get(res, "hindsight.task", ""), run_id=trace_id)
-    from .schema import Outcome
     try:
         run.outcome = Outcome(_attr_get(res, "hindsight.outcome", "unknown"))
     except ValueError:
         run.outcome = Outcome.UNKNOWN
-    for key in ("final_output", "expected_output", "params"):
-        raw = _attr_get(res, f"hindsight.{key}")
-        if raw:
-            try:
-                setattr(run, key, json.loads(raw)) if key != "params" else \
-                    run.metadata.__setitem__("params", json.loads(raw))
-            except (json.JSONDecodeError, TypeError):
-                pass
     run.metadata["app"] = _attr_get(res, "hindsight.app", "") or None
+    run.final_output = _json_attr(res, "final_output")
+    run.expected_output = _json_attr(res, "expected_output")
+    run.metadata["params"] = _json_attr(res, "params", {})
+    run.metadata["seed"] = _json_attr(res, "seed", 0)
+    run.metadata["fault_spec"] = _json_attr(res, "fault_spec")
     for sp in sorted(spans, key=lambda s: int(_attr_get(s["attributes"], "hindsight.step_index", 0))):
         a = sp["attributes"]
         out_raw = _attr_get(a, "hindsight.output")
@@ -113,9 +134,15 @@ def otel_to_run(doc: Dict[str, Any]) -> Run:
             output=json.loads(out_raw) if out_raw not in (None, "") else None,
             parent_id=sp.get("parentSpanId") or None,
             consumes=json.loads(cons_raw) if cons_raw else [],
+            error=_json_attr(a, "error"),
+            cache_key=_json_attr(a, "cache_key"),
+            metadata=_json_attr(a, "model_response", {}),
         )
         cid = _attr_get(a, "hindsight.call_id")
         if cid:
             ev.metadata["call_id"] = cid
+        tool_capture = _json_attr(a, "tool_replay")
+        if tool_capture is not None:
+            ev.metadata[TOOL_CAPTURE] = tool_capture
         run.add_event(ev)
     return run

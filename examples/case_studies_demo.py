@@ -7,11 +7,10 @@ For each workflow: record a failing run -> deterministic replay -> non-oracle ro
 into samples/casestudies/. Offline, zero API cost.
 """
 
-import json
 import os
 
 from hindsight.casestudies import SUITE, run_case
-from hindsight.report import render_markdown, failure_report
+from hindsight.report import failure_report, write_report_files
 from hindsight.viewer import write_viewer
 
 OUT = "samples/casestudies"
@@ -32,17 +31,12 @@ for cs in SUITE:
             "decisive_event_id": r["diagnosis"].event_id if r["diagnosis"] else None,
             "reason": r["reason"], "observed_output": None,
             "suggested_fix": r["suggested_fix"], "fix_flips_outcome": r["fix_verified"]}
-    write_viewer(run, diag, f"{OUT}/{cs.name}.html")
+    write_viewer(run, diag, f"{OUT}/{cs.name}.html", replay=r["replay"])
     run.ground_truth = None
     rep = failure_report(run)
-    rep["replay"] = {"determinism": r["determinism"], "outcome_reproduced": True,
-                     "model_calls": len(run.events), "cache_hits": len(run.events)}
-    rep["root_cause"].update(culprit_agent=r["predicted_agent"], reason=r["reason"],
-                             suggested_fix=r["suggested_fix"], fix_flips_outcome=r["fix_verified"])
-    with open(f"{OUT}/{cs.name}.report.md", "w") as f:
-        f.write(render_markdown(rep))
-    with open(f"{OUT}/{cs.name}.report.json", "w") as f:
-        json.dump(rep, f, indent=2, default=str)
+    rep["replay"] = r["replay"]
+    rep["root_cause"].update(diag)
+    write_report_files(rep, OUT, stem=cs.name)
 
 print(f"\nlocalized {loc}/{len(SUITE)} | verified-fix {vf}/{len(SUITE)} | "
       f"artifacts -> {OUT}/")

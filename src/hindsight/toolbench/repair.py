@@ -14,13 +14,94 @@ provider-agnostic and testable without a GPU.
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Dict, Optional
+from dataclasses import asdict, dataclass
+from typing import Any, Callable, Dict, List, Optional
 
 from ..attribution.base import Attribution, Attributor
 from ..attribution.nonoracle import verify_fix
-from ..corpus.agents import get_call_id, parse_json
-from ..schema import Run
+from ..corpus.agents import get_call_id, has_applied_patch, parse_json, rerun_app
+from ..replay.engine import compare_runs
+from ..schema import Outcome, Run
 from .attribution import HybridAttributor
+
+
+@dataclass
+class RepairAttempt:
+    call_id: str
+    step_index: int
+    agent: str
+    reason: str
+    replacement: Any
+    outcome: str
+    applied: bool
+    error: Optional[str] = None
+
+
+@dataclass
+class RepairResult:
+    status: str
+    attempts: List[RepairAttempt]
+    error: Optional[str] = None
+
+    @property
+    def verified(self) -> bool:
+        return self.status == "verified"
+
+    def summary(self) -> Dict[str, Any]:
+        return {"status": self.status, "verified": self.verified,
+                "attempts": [asdict(attempt) for attempt in self.attempts], "error": self.error}
+
+
+def repair_tool_run(run: Run, *, max_attempts: int = 4) -> RepairResult:
+    """Re-derive tool-agent patches one at a time on fresh counterfactual traces."""
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be positive")
+    if run.metadata.get("app") != "tool_agent" or not run.failed:
+        return RepairResult("not_applicable", [])
+
+    overrides: Dict[str, Any] = {}
+    attempts: List[RepairAttempt] = []
+    detector = HybridAttributor(verify=False)
+    violations = detector.rank(run)
+    if not violations:
+        return RepairResult("unresolved", attempts)
+    try:
+        baseline = rerun_app(run)
+    except Exception as error:
+        return RepairResult("replay_error", attempts, f"{type(error).__name__}: {error}")
+    if not compare_runs(run, baseline).trace_match:
+        return RepairResult("baseline_diverged", attempts)
+
+    while len(attempts) < max_attempts:
+        candidates = [(get_call_id(item["event"]), item) for item in violations]
+        candidate = next(((cid, item) for cid, item in candidates
+                          if cid and item["expected"] is not None
+                          and overrides.get(cid) != item["expected"]), None)
+        if candidate is None:
+            return RepairResult("unresolved", attempts)
+
+        call_id, pattern = candidate
+        event = pattern["event"]
+        replacement = pattern["expected"]
+        overrides[call_id] = replacement
+        try:
+            current = rerun_app(run, overrides=overrides)
+        except Exception as error:
+            attempts.append(RepairAttempt(
+                call_id, event.step_index, event.agent, pattern["reason"], replacement,
+                Outcome.ERROR.value, False, f"{type(error).__name__}: {error}",
+            ))
+            return RepairResult("replay_error", attempts)
+        applied = has_applied_patch(current, call_id, replacement)
+        attempts.append(RepairAttempt(
+            call_id, event.step_index, event.agent, pattern["reason"], replacement,
+            current.outcome.value, applied,
+        ))
+        violations = detector.rank(current)
+        if (current.outcome == Outcome.SUCCESS and not violations
+                and all(has_applied_patch(current, cid, value) for cid, value in overrides.items())):
+            return RepairResult("verified", attempts)
+    return RepairResult("budget_exhausted", attempts)
 
 
 def _candidates(raw: str):
@@ -68,7 +149,7 @@ class LocalRepairAttributor(Attributor):
 
     def repair(self, run: Run) -> Dict[str, Any]:
         by_id = {e.id: e for e in run.ordered()}
-        for r in self.detector._ranked(run)[: self.max_candidates]:
+        for r in self.detector.rank(run)[: self.max_candidates]:
             ev = r["event"]
             cid = get_call_id(ev)
             if cid is None:

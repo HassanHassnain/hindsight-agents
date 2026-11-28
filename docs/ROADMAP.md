@@ -34,14 +34,18 @@
 - **Real Who&When numbers** with a local model, reported alongside the synthetic
   corpus.
 
+## Done — trace replay regression checks
+
+- Verify saved traces against changed workflow code in CI.
+- Replay decorated model and tool requests from captured evidence and stop at
+  the first incompatible call. [Measured replay and attribution results](../analysis/RESULTS.md#part-ix--recorded-tool-replay-and-external-comparison)
+
 ## Frontier (the ambitious stretch)
 
 - **Online attribution** — run the counterfactual search *during* execution to
   enable self-healing: detect the decisive step as it happens and re-route.
 - **Cross-model counterfactuals** — "would model Y have succeeded here?" by
   substituting a stronger model's output at a candidate step during replay.
-- **CI integration** — replay archived traces against a new agent version to catch
-  regressions before they ship (`hindsight` as a pytest plugin / GitHub Action).
 - **More frameworks** — first-class adapters beyond LangGraph (OpenAI Agents SDK,
   CrewAI, AutoGen) via the same recorder contract.
 - **Oracle-free counterfactuals** — replace the clean-rerun oracle with a learned

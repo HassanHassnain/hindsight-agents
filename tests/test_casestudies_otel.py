@@ -3,6 +3,7 @@
 import json
 
 import hindsight.toolbench  # noqa: F401
+from hindsight import replay
 from hindsight.casestudies import SUITE, run_case
 from hindsight.otel import otel_to_run, run_to_otel
 from hindsight.toolbench import HybridAttributor, generate_toolbench
@@ -27,3 +28,10 @@ def test_otel_roundtrip_preserves_attribution():
         assert r2.metadata.get("app") == "tool_agent"
         a = HybridAttributor().attribute(r2)
         assert a.predicted_agent == r.ground_truth.culprit_agent
+
+
+def test_otel_roundtrip_retains_strict_replay_evidence():
+    for original in generate_toolbench(10, seed=7):
+        restored = otel_to_run(json.loads(json.dumps(run_to_otel(original))))
+        result = replay(restored)
+        assert result.is_deterministic, result.summary()

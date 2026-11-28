@@ -202,18 +202,15 @@ def verify_fix(run: Run, call_id: str, fix_value: Any) -> bool:
     """Counterfactual check: re-run the app with ``fix_value`` injected at ``call_id``
     and report whether the outcome flips to SUCCESS. Non-oracle — the fix comes from
     the consistency checker, not from ground truth."""
-    from ..corpus.agents import run_app, fault_from_spec
+    from ..corpus.agents import has_applied_patch, rerun_app
     from ..schema import Outcome
-    app = run.metadata.get("app")
-    if app is None or fix_value is None or call_id is None:
+    if not run.failed or fix_value is None or call_id is None:
         return False
-    try:  # a malformed (e.g. wrong-typed) proposed fix that breaks the replay is simply not a valid fix
-        cf = run_app(app, run.metadata.get("params", {}),
-                     fault=fault_from_spec(run.metadata.get("fault_spec")),
-                     overrides={call_id: fix_value}, seed=run.metadata.get("seed", 0))
+    try:
+        cf = rerun_app(run, overrides={call_id: fix_value})
     except Exception:
         return False
-    return cf.outcome == Outcome.SUCCESS
+    return cf.outcome == Outcome.SUCCESS and has_applied_patch(cf, call_id, fix_value)
 
 
 class NonOracleCounterfactualAttributor(Attributor):

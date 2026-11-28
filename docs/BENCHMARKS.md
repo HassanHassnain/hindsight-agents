@@ -13,8 +13,9 @@ LLM Multi-Agent Systems.*
   agent** and the **decisive error step** (the earliest mistake whose correction
   flips failure to success).
 - Three prompting strategies: **All-at-Once**, **Binary Search**, **Step-by-Step**.
-- **Best published accuracy: 53.5% agent-level, 14.2% step-level.** Even o1 / R1
-  are far from practical — large headroom.
+- **Best results in the original study were 53.5% agent accuracy and 14.2% exact
+  step accuracy.** [DeFA](https://arxiv.org/html/2610.01256v1#S4.T1) later reported
+  72.3% agent accuracy and 52.7% exact-step accuracy with GLM-5.2.
 
 ### AgenTracer (2025)
 *AgenTracer: Who Is Inducing Failure in the LLM Agentic Systems?*

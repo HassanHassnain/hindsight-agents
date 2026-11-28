@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ..providers.base import LLMProvider
 from ..providers.mock import MockLLM, MockRequest
 from ..recorder.recorder import Recorder
-from ..schema import Event, Outcome, Run
+from ..schema import Event, EventType, Outcome, Run
 from .bugs import Fault, MultiFault, NoFault
 
 
@@ -69,6 +69,15 @@ def get_call_id(ev: Event) -> Optional[str]:
         return ev.metadata["call_id"]
     tags = (ev.inputs or {}).get("tags") or {}
     return tags.get("call_id")
+
+
+def has_applied_patch(run: Run, call_id: str, value: Any) -> bool:
+    for event in run.events:
+        if get_call_id(event) == call_id:
+            output = parse_json(event.output) if event.type == EventType.LLM_CALL else event.output
+            if output == value:
+                return True
+    return False
 
 
 # --------------------------------------------------------------------------- #
@@ -233,6 +242,24 @@ POLICY_FACTORIES = {
 def register_app(name, app_fn, policy_factory) -> None:
     APPS[name] = app_fn
     POLICY_FACTORIES[name] = policy_factory
+
+
+def rerun_app(
+    run: Run,
+    *,
+    provider: Optional[LLMProvider] = None,
+    overrides: Optional[Dict[str, Any]] = None,
+) -> Run:
+    """Re-execute a registered app with the recorded scenario and optional patches."""
+    app = run.metadata.get("app")
+    if app == "tool_agent" and app not in APPS:
+        from .. import toolbench  # noqa: F401  (registers tool_agent)
+    if not isinstance(app, str) or app not in APPS:
+        raise ValueError(f"No replay runner for app {app!r}. Supply a replay runner.")
+    return run_app(
+        app, run.metadata.get("params", {}), provider=provider, overrides=overrides,
+        fault=fault_from_spec(run.metadata.get("fault_spec")), seed=run.metadata.get("seed", 0),
+    )
 
 
 # --------------------------------------------------------------------------- #

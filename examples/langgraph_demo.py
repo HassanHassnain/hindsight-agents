@@ -15,6 +15,7 @@ from langgraph.graph import END, StateGraph
 from hindsight.adapters.langgraph import GraphTrace
 from hindsight.corpus.agents import compute_aggregate, get_call_id
 from hindsight.corpus.bugs import Fault, NoFault
+from hindsight.replay.engine import compare_runs
 from hindsight.schema import Outcome
 from hindsight.toolbench import HybridAttributor
 
@@ -99,12 +100,11 @@ def main():
     print(f"outcome={run.outcome.value}  final={run.final_output}  expected={run.expected_output}")
 
     print("\n=== 2) deterministic replay (re-run the graph) ===")
-    rep = build_and_run(params, fault, {})
-    same = [a.output for a in run.ordered()] == [b.output for b in rep.ordered()]
-    print(f"replay reproduced every step exactly: {same}  (determinism={'1.000' if same else '<1'})")
+    comparison = compare_runs(run, build_and_run(params, fault, {}))
+    print(f"Trace reproduced={comparison.trace_match}")
 
     print("\n=== 3) non-oracle root cause (consistency + tool-verified; no oracle, no training) ===")
-    ranked = HybridAttributor()._ranked(run)
+    ranked = HybridAttributor().rank(run)
     top = ranked[0]
     ev = top["event"]
     print(f"culprit: {ev.agent} @ step {ev.step_index}  ({get_call_id(ev)})")

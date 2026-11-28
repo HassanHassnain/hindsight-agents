@@ -18,7 +18,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from ..attribution.base import Attribution, Attributor
-from ..attribution.nonoracle import verify_fix
+from ..attribution.nonoracle import parse_task, verify_fix
 from ..corpus.agents import compute_aggregate, get_call_id
 from ..schema import Event, EventType, Run
 from .app import TOOLS, _parse
@@ -33,21 +33,11 @@ def _num(x) -> Optional[float]:
         return None
 
 
-def _task(run: Run):
-    import re
-    op = None
-    m = re.search(r"Compute the (\w+) of", run.task or "")
-    if m:
-        op = m.group(1)
-    ents = re.findall(r"\bE\d{2}\b", run.task or "")
-    return op, ents
-
-
 class ToolConsistencyAttributor(Attributor):
     name = "tool_consistency"
 
     def _violations(self, run: Run) -> List[Dict[str, Any]]:
-        task_op, task_ents = _task(run)
+        task_op, task_ents = parse_task(run.task)
         ordered = run.ordered()
         by_id = {e.id: e for e in ordered}
         plan_ev = next((e for e in ordered if e.name == "plan"), None)
@@ -115,7 +105,6 @@ class ToolVerifiedAttributor(Attributor):
         params = run.metadata.get("params", {})
         doc, sdb = params.get("doc_store", {}), params.get("search_db", {})
         ordered = run.ordered()
-        by_id = {e.id: e for e in ordered}
         out = []
         for ev in ordered:
             rec = {"event": ev, "checkable": False, "consistent": True, "expected": None, "reason": ""}
@@ -145,7 +134,6 @@ class ToolVerifiedAttributor(Attributor):
                         rec.update(consistent=False, expected=expected,
                                    reason=f"tool '{name}' returned {obs}; re-run gives {expected}")
             out.append(rec)
-            _ = by_id  # (kept for symmetry / future cross-checks)
         return out
 
     def rank(self, run: Run) -> List[Dict[str, Any]]:
@@ -172,7 +160,7 @@ class HybridAttributor(Attributor):
         self.cons = ToolConsistencyAttributor()
         self.tv = ToolVerifiedAttributor()
 
-    def _ranked(self, run: Run) -> List[Dict[str, Any]]:
+    def rank(self, run: Run) -> List[Dict[str, Any]]:
         flagged = self.cons.rank(run) + self.tv.rank(run)
         # earliest by step_index, dedup by event id
         seen, ranked = set(), []
@@ -183,11 +171,11 @@ class HybridAttributor(Attributor):
         return ranked
 
     def rank_events(self, run: Run) -> List[Event]:
-        return [r["event"] for r in self._ranked(run)]
+        return [r["event"] for r in self.rank(run)]
 
     def attribute(self, run: Run) -> Attribution:
         t0 = time.time()
-        ranked = self._ranked(run)
+        ranked = self.rank(run)
         chosen, extra = None, 0
         if self.verify:
             for r in ranked:
@@ -210,14 +198,14 @@ class HybridAttributor(Attributor):
                            overhead_s=time.time() - t0, extra_runs=extra)
 
     def diagnose(self, run: Run) -> Dict[str, Any]:
-        ranked = self._ranked(run)
+        ranked = self.rank(run)
         if not ranked:
             return {"culprit_agent": None, "reason": "no inconsistency / tool mismatch found",
                     "suggested_fix": None}
         r = ranked[0]
         ev = r["event"]
         verified = None
-        if r["expected"] is not None and get_call_id(ev) is not None:
+        if self.verify and r["expected"] is not None and get_call_id(ev) is not None:
             verified = verify_fix(run, get_call_id(ev), r["expected"])
         return {"culprit_agent": ev.agent, "decisive_step_index": ev.step_index,
                 "decisive_event_id": ev.id, "reason": r["reason"],

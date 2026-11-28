@@ -15,7 +15,7 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional
 
-from ..providers.base import LLMProvider, LLMResponse
+from ..providers.base import LLMProvider, LLMResponse, compute_cache_key
 from ..schema import Event, EventType, GroundTruth, Outcome, Run, new_id
 
 
@@ -66,6 +66,7 @@ class Recorder:
         consumes: Optional[List[str]] = None,
         error: Optional[str] = None,
         start_ts: Optional[float] = None,
+        request_key: Optional[str] = None,
     ) -> Event:
         ev = Event(
             id=new_id("llm"),
@@ -88,6 +89,8 @@ class Recorder:
                 "finish_reason": response.finish_reason,
             },
         )
+        if request_key is not None:
+            ev.metadata["request_key"] = request_key
         return self._add(ev)
 
     def tool(
@@ -192,6 +195,10 @@ class RecordingProvider(LLMProvider):
                  seed=None, stop=None, tags=None, **kwargs) -> LLMResponse:
         tags = tags or {}
         start = time.time()
+        request_key = compute_cache_key(
+            model="", prompt=prompt, system=system, temperature=temperature, seed=seed,
+            stop=stop, tags=tags, max_tokens=max_tokens, options=kwargs,
+        )
         resp = self.inner.complete(
             prompt, system=system, temperature=temperature, max_tokens=max_tokens,
             seed=seed, stop=stop, tags=tags, **kwargs,
@@ -205,5 +212,6 @@ class RecordingProvider(LLMProvider):
             tags=tags,
             consumes=tags.get("consumes", []),
             start_ts=start,
+            request_key=request_key,
         )
         return resp

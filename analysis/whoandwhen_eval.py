@@ -2,7 +2,7 @@
 
 Runs only the modes that are FAIR on logged NL conversations with no replayable tools:
 heuristics, a real local LLM-judge, and a learned GBM (structural features). Reports
-agent/step accuracy vs the published ceiling, and an explicit unsupported-mode table for
+agent/step accuracy against the original paper's results, and an unsupported-mode table for
 the modes that need replayable tools / checkable invariants.
 
     export CUDA_VISIBLE_DEVICES=GPU-<free-uuid> HF_HOME=/media/data1/.../_hf_cache
@@ -25,7 +25,7 @@ runs = load_whoandwhen(SPLIT)
 print(f"Who&When [{SPLIT}]: {len(runs)} failure traces, "
       f"avg {sum(len(r.events) for r in runs)/len(runs):.1f} steps, "
       f"avg {sum(len(r.agents) for r in runs)/len(runs):.1f} agents/trace")
-print("Published ceiling (paper, best method): agent ~0.535 / step ~0.142\n")
+print("Original Who&When study best results: agent ~0.535 / step ~0.142\n")
 
 
 def report(name, attr, test):
